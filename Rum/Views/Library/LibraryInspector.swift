@@ -136,6 +136,7 @@ struct LibraryInspector: View {
             .menuIndicator(.hidden)
             .fixedSize()
             .help("More")
+            .accessibilityLabel("More")
         }
     }
 

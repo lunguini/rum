@@ -50,6 +50,7 @@ struct LibraryRecentRow: View {
                         Circle()
                             .fill(.green)
                             .frame(width: 8, height: 8)
+                            .accessibilityLabel("Running")
                     }
                     Text(entry.name)
                         .lineLimit(1)
@@ -82,6 +83,7 @@ struct LibraryRecentRow: View {
                         .frame(width: 24, height: 24)
                 }
                 .help(isPinned ? "Remove from Library" : "Add to Library")
+                .accessibilityLabel(isPinned ? "Remove from Library" : "Add to Library")
                 Button(action: onRun) {
                     Image(systemName: "play.fill")
                         .foregroundStyle(.primary)
@@ -89,6 +91,7 @@ struct LibraryRecentRow: View {
                 }
                 .disabled(isMissing)
                 .help("button.run")
+                .accessibilityLabel("button.run")
             }
             .buttonStyle(.borderless)
         }
@@ -153,6 +156,7 @@ struct LibrarySuggestionRow: View {
             }
             .buttonStyle(.borderless)
             .help("Hide this suggestion")
+            .accessibilityLabel("Hide this suggestion")
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)

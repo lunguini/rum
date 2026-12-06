@@ -323,6 +323,7 @@ struct LibrarySearchField: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
                 .help("Clear")
+                .accessibilityLabel("Clear")
             }
         }
         .padding(.horizontal, 10)
@@ -353,5 +354,47 @@ extension View {
                 .allowsHitTesting(false)
         }
         .onDrop(of: [.fileURL], isTargeted: isTargeted, perform: perform)
+    }
+}
+
+/// What keyboard and VoiceOver users need to use a library card.
+struct LibraryCardAccess {
+    let name: String
+    let value: String
+    let isSelected: Bool
+    let canPlay: Bool
+    let isRunning: Bool
+    let onSelect, onPlay, onStop: () -> Void
+}
+
+extension View {
+    /// Tab reaches the card, Space selects it and Return plays it, like a click and Play. VoiceOver
+    /// reads it as one button with Play and Stop as actions; its context menu (VO-Shift-M) has the
+    /// rest.
+    func libraryCardAccess(_ access: LibraryCardAccess) -> some View {
+        self
+            .focusable()
+            .onKeyPress(.space) {
+                access.onSelect()
+                return .handled
+            }
+            .onKeyPress(.return) {
+                guard access.canPlay else { return .ignored }
+                access.onPlay()
+                return .handled
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: access.name))
+            .accessibilityValue(access.value)
+            .accessibilityAddTraits(access.isSelected ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction { access.onSelect() }
+            .accessibilityActions {
+                if access.canPlay {
+                    Button(access.isRunning ? "Run another instance" : "Play", action: access.onPlay)
+                }
+                if access.isRunning {
+                    Button("Stop", action: access.onStop)
+                }
+            }
     }
 }

@@ -162,6 +162,7 @@ struct LibraryCard: View {
                     .menuIndicator(.hidden)
                     .fixedSize()
                     .help("More")
+                    .accessibilityLabel("More")
                 }
                 .font(.caption)
                 .frame(height: 16)
@@ -186,10 +187,20 @@ struct LibraryCard: View {
         .contextMenu {
             LibraryItemMenu(item: item, status: status, actions: actions)
         }
+        .libraryCardAccess(LibraryCardAccess(
+            name: item.pin.name, value: accessibilityValue(status), isSelected: isSelected,
+            canPlay: status != .missing, isRunning: status.isRunning,
+            onSelect: onSelect, onPlay: { actions.run(item) }, onStop: { actions.stop(item) }
+        ))
         .help(item.url.path(percentEncoded: false))
         .task(id: item.url) {
             await item.bottle.adoptProductName(for: item.url)
         }
+    }
+
+    private func accessibilityValue(_ status: LibraryItemStatus) -> String {
+        let state = showsPlayCount ? (playCountText(status) ?? status.text()) : status.text()
+        return showsBottle ? "\(state), \(bottle.settings.name)" : state
     }
 
     /// Runs in the past month, or all-time runs when there were none. Nil while starting, running
