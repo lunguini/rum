@@ -345,11 +345,10 @@ public struct BottleSettings: Codable, Equatable {
         let data = try Data(contentsOf: metadataURL)
         var settings = try decoder.decode(BottleSettings.self, from: data)
 
+        // Never replace a file from another version with defaults: that would wipe the bottle's
+        // settings. The caller decides what to do (see `Bottle.init`).
         guard settings.fileVersion == BottleSettings.defaultFileVersion else {
-            Logger.wineKit.warning("Invalid file version `\(settings.fileVersion)`")
-            settings = BottleSettings()
-            try settings.encode(to: metadataURL)
-            return settings
+            throw BottleSettingsError.unsupportedFileVersion(settings.fileVersion)
         }
 
         if settings.selectedGraphicsBackend == nil {
@@ -364,7 +363,18 @@ public struct BottleSettings: Codable, Equatable {
         let encoder = PropertyListEncoder()
         encoder.outputFormat = .xml
         let data = try encoder.encode(self)
-        try data.write(to: metadataUrl)
+        try data.write(to: metadataUrl, options: .atomic)
     }
 
+}
+
+public enum BottleSettingsError: Error, LocalizedError {
+    case unsupportedFileVersion(SemanticVersion)
+
+    public var errorDescription: String? {
+        switch self {
+        case .unsupportedFileVersion(let version):
+            return "The bottle's settings are from an unsupported version (\(version))."
+        }
+    }
 }

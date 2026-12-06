@@ -18,6 +18,7 @@
 
 import Foundation
 import SemanticVersion
+import os.log
 
 public struct BottleData: Codable {
     public static let containerDir = FileManager.default.homeDirectoryForCurrentUser
@@ -40,12 +41,43 @@ public struct BottleData: Codable {
             encode()
         }
     }
+    /// Where the list is stored. Not part of the file.
+    private var fileURL: URL = BottleData.bottleEntriesDir
+    /// False when an unreadable list could not be moved aside, so writing would destroy it.
+    private var canWrite = true
+
+    private enum CodingKeys: String, CodingKey {
+        case fileVersion, paths
+    }
 
     public init() {
-        fileVersion = Self.currentVersion
+        self.init(fileURL: Self.bottleEntriesDir)
+    }
 
-        if !decode() {
+    /// Loads the list at `fileURL`. A missing file starts an empty list. A file that can't be read
+    /// (corrupt, another version) is moved aside to a timestamped `.bak` and the list starts
+    /// empty in memory; nothing is written until the list changes.
+    init(fileURL: URL) {
+        fileVersion = Self.currentVersion
+        self.fileURL = fileURL
+
+        guard FileManager.default.fileExists(atPath: fileURL.path(percentEncoded: false)) else {
             encode()
+            return
+        }
+
+        do {
+            try decode()
+        } catch {
+            let path = fileURL.path(percentEncoded: false)
+            Logger.wineKit.error("Could not read the bottle list `\(path)`: \(error)")
+            do {
+                let backup = try FileManager.default.backUpUnreadableFile(at: fileURL, move: true)
+                Logger.wineKit.error("Moved the unreadable bottle list to `\(backup.path(percentEncoded: false))`")
+            } catch {
+                Logger.wineKit.error("Could not move the unreadable bottle list aside, so it won't be saved: \(error)")
+                canWrite = false
+            }
         }
     }
 
@@ -68,34 +100,37 @@ public struct BottleData: Codable {
         return bottles
     }
 
-    @discardableResult
-    private mutating func decode() -> Bool {
-        let decoder = PropertyListDecoder()
-        do {
-            let data = try Data(contentsOf: Self.bottleEntriesDir)
-            self = try decoder.decode(BottleData.self, from: data)
-            if self.fileVersion != Self.currentVersion {
-                print("Invalid file version \(self.fileVersion)")
-                return false
-            }
-            return true
-        } catch {
-            return false
+    private mutating func decode() throws {
+        let data = try Data(contentsOf: fileURL)
+        let decoded = try PropertyListDecoder().decode(BottleData.self, from: data)
+        guard decoded.fileVersion == Self.currentVersion else {
+            throw BottleDataError.unsupportedFileVersion(decoded.fileVersion)
         }
+        // Assigning `self` doesn't fire `paths.didSet`, so nothing is written back.
+        let fileURL = self.fileURL
+        self = decoded
+        self.fileURL = fileURL
     }
 
     @discardableResult
     private func encode() -> Bool {
+        guard canWrite else { return false }
         let encoder = PropertyListEncoder()
         encoder.outputFormat = .xml
 
         do {
-            try FileManager.default.createDirectory(at: Self.containerDir, withIntermediateDirectories: true)
+            try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(),
+                                                    withIntermediateDirectories: true)
             let data = try encoder.encode(self)
-            try data.write(to: Self.bottleEntriesDir)
+            try data.write(to: fileURL, options: .atomic)
             return true
         } catch {
+            Logger.wineKit.error("Could not save the bottle list: \(error)")
             return false
         }
     }
+}
+
+enum BottleDataError: Error {
+    case unsupportedFileVersion(SemanticVersion)
 }

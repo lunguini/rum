@@ -41,6 +41,8 @@ public final class Bottle: ObservableObject, Equatable, Hashable, Identifiable, 
     private var runningSince: [URL: Date] = [:]
     @Published public var inFlight: Bool = false
     public var isAvailable: Bool = false
+    /// False when the settings file couldn't be read, so the defaults in memory never replace it.
+    private var canSaveSettings = true
 
     /// All pins with their associated programs
     public var pinnedPrograms: [(pin: PinnedProgram, program: Program, // swiftlint:disable:this large_tuple
@@ -62,10 +64,21 @@ public final class Bottle: ObservableObject, Equatable, Hashable, Identifiable, 
         do {
             self.settings = try BottleSettings.decode(from: metadataURL)
         } catch {
-            Logger.wineKit.error(
-              "Failed to load settings for bottle `\(metadataURL.path(percentEncoded: false))`: \(error)"
-            )
+            // Corrupt, unreadable or from another version: keep a backup, never write defaults
+            // over it, and show the bottle as unavailable instead of silently using defaults.
+            let path = metadataURL.path(percentEncoded: false)
+            Logger.wineKit.error("Failed to load settings for bottle `\(path)`: \(error)")
+            if FileManager.default.fileExists(atPath: path) {
+                do {
+                    let backup = try FileManager.default.backUpUnreadableFile(at: metadataURL)
+                    Logger.wineKit.error("Backed up the unreadable settings to `\(backup.path(percentEncoded: false))`")
+                } catch {
+                    Logger.wineKit.error("Could not back up the unreadable settings: \(error)")
+                }
+            }
             self.settings = BottleSettings()
+            self.isAvailable = false
+            self.canSaveSettings = false
         }
 
         // Get rid of duplicates. Pins to missing files are kept so the user can locate or unpin
@@ -82,6 +95,7 @@ public final class Bottle: ObservableObject, Equatable, Hashable, Identifiable, 
 
     /// Encode and save the bottle settings
     private func saveSettings() {
+        guard canSaveSettings else { return }
         do {
             try settings.encode(to: self.metadataURL)
         } catch {

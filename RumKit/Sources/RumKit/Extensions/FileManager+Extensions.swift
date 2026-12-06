@@ -19,6 +19,38 @@
 import Foundation
 
 extension FileManager {
+    /// Keeps a copy of a file Rum could not read (corrupt, or from another version) next to it,
+    /// as `<name>.<timestamp>.bak`, so it is never lost when Rum writes a fresh one. With `move`,
+    /// the file itself is moved aside. An existing backup with the same contents is reused, so a
+    /// file that stays unreadable isn't copied again on every launch. Returns the backup's URL.
+    @discardableResult
+    func backUpUnreadableFile(at url: URL, move: Bool = false) throws -> URL {
+        let siblings = (try? contentsOfDirectory(at: url.deletingLastPathComponent(),
+                                                 includingPropertiesForKeys: nil)) ?? []
+        if !move, let existing = siblings.first(where: {
+            $0.lastPathComponent.hasPrefix(url.lastPathComponent + ".") && $0.pathExtension == "bak"
+                && sameContents(at: $0, and: url)
+        }) {
+            return existing
+        }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyyMMdd-HHmmss"
+        let stamp = formatter.string(from: Date())
+        var backupURL = url.appendingPathExtension(stamp).appendingPathExtension("bak")
+        var attempt = 1
+        while fileExists(atPath: backupURL.path(percentEncoded: false)) {
+            attempt += 1
+            backupURL = url.appendingPathExtension("\(stamp)-\(attempt)").appendingPathExtension("bak")
+        }
+        if move {
+            try moveItem(at: url, to: backupURL)
+        } else {
+            try copyItem(at: url, to: backupURL)
+        }
+        return backupURL
+    }
+
     func replaceDLLs(
         in destinationDirectory: URL, withContentsIn sourceDirectory: URL, makeOriginalCopy: Bool = true
     ) throws {
