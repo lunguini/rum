@@ -57,6 +57,27 @@ public struct ResourceDirectoryTable: Hashable, Equatable {
         offset initialOffset: UInt64,
         types: [ResourceType]? = nil
     ) {
+        var visited: Set<UInt64> = []
+        self.init(handle: handle, pointerToRawData: pointerToRawData, offset: initialOffset, types: types,
+                  depth: 0, visited: &visited)
+    }
+
+    /// Deepest subtable read. Real resource trees have three levels (type, name, language).
+    static let maxDepth = 8
+
+    /// - Parameters:
+    ///   - depth: How deep this table is in the tree; subtables past `maxDepth` are skipped.
+    ///   - visited: Table offsets already read, so a table pointing back at itself (or at an
+    ///     ancestor) in a malformed file can't recurse forever.
+    private init(
+        handle: FileHandle,
+        pointerToRawData: UInt64,
+        offset initialOffset: UInt64,
+        types: [ResourceType]?,
+        depth: Int,
+        visited: inout Set<UInt64>
+    ) {
+        visited.insert(initialOffset)
         var offset = pointerToRawData + initialOffset
         self.characteristics = handle.extract(UInt32.self, offset: offset) ?? 0
         offset += 4
@@ -78,11 +99,8 @@ public struct ResourceDirectoryTable: Hashable, Equatable {
         var subtables: [ResourceDirectoryTable] = []
         var entries: [ResourceDataEntry] = []
 
-        for _ in 0..<numberOfNameEntries {
-            // We don't care about named entries
-            // the entries we're looking for are ID'd
-            offset += 8
-        }
+        // Skip the named entries: the ones we're looking for are ID'd.
+        offset += 8 * UInt64(numberOfNameEntries)
 
         for _ in 0..<numberOfIdEntries {
             let directoryEntry = ResourceDirectoryEntry.ID(handle: handle, offset: offset)
@@ -96,10 +114,15 @@ public struct ResourceDirectoryTable: Hashable, Equatable {
             }
 
             if directoryEntry.isDirectory {
+                let subtableOffset = UInt64(directoryEntry.offset)
+                guard depth < Self.maxDepth, !visited.contains(subtableOffset) else { continue }
                 let subtable = ResourceDirectoryTable(
                     handle: handle,
                     pointerToRawData: pointerToRawData,
-                    offset: UInt64(directoryEntry.offset)
+                    offset: subtableOffset,
+                    types: nil,
+                    depth: depth + 1,
+                    visited: &visited
                 )
                 subtables.append(subtable)
             } else if let entry = ResourceDataEntry(

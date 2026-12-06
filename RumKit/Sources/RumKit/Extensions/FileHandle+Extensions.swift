@@ -23,14 +23,21 @@ extension FileHandle {
     func extract<T>(_ type: T.Type, offset: UInt64 = 0) -> T? {
         do {
             try self.seek(toOffset: offset)
-            if let data = try self.read(upToCount: MemoryLayout<T>.size) {
-                return data.withUnsafeBytes { $0.loadUnaligned(as: T.self)}
+            // A short read (at EOF) must not be loaded: it would read past the buffer.
+            if let data = try self.read(upToCount: MemoryLayout<T>.size), data.count == MemoryLayout<T>.size {
+                return data.withUnsafeBytes { $0.loadUnaligned(as: T.self) }
             } else {
                 return nil
             }
         } catch {
             return nil
         }
+    }
+
+    /// Up to `count` bytes at `offset`: fewer at the end of the file, none on error.
+    func bytes(count: Int, offset: UInt64) -> Data {
+        guard count > 0, (try? seek(toOffset: offset)) != nil else { return Data() }
+        return (try? read(upToCount: count)) ?? Data()
     }
 
     func write(line: String) {
