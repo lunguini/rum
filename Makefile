@@ -25,7 +25,7 @@ VERSION ?= $(or $(shell git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//
 SHELL := /bin/bash
 XCBEAUTIFY := $(shell command -v xcbeautify)
 
-.PHONY: build build-release run debug lint test graphics-canary clean kill site profiles profile-reset
+.PHONY: build build-release run debug lint test graphics-canary clean kill site profiles profile-reset translate
 
 build:
 	set -o pipefail; \
@@ -51,6 +51,11 @@ test:
 
 graphics-canary:
 	./scripts/graphics-canary.sh
+
+# Fill missing translations in Rum/Localizable.xcstrings with Claude (Haiku translates, --review
+# has Sonnet check). Needs uv and `ant auth login` or ANTHROPIC_API_KEY. Try ARGS="--dry-run".
+translate:
+	uv run scripts/translate_strings.py $(ARGS)
 
 kill:
 	-pkill -x Rum
