@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Stop Bottle in a bottle's toolbar force-stops it, whichever Wine engine started it
+- Switching a bottle's Wine engine stops the old engine's wineserver, so launches no longer fail with "version mismatch"
+- Launch logs name the global default engine and the Wine a bottle was created with, instead of two "Wine Version" lines
+
 ## 2.0.0-beta.1
 
 ### New Features

@@ -28,6 +28,7 @@ struct BottleView: View {
     let onBack: () -> Void
 
     @State private var sheet: BottleSheet?
+    @State private var isStopping = false
 
     private enum BottleSheet: String, Identifiable {
         case winetricks, programs, processes
@@ -86,6 +87,9 @@ struct BottleView: View {
             Button("button.cDrive", systemImage: "internaldrive") { bottle.openCDrive() }
             Button("button.terminal", systemImage: "terminal") { bottle.openTerminal() }
             Button("button.winetricks", systemImage: "wrench.and.screwdriver") { sheet = .winetricks }
+            Button("Stop Bottle", systemImage: "xmark.octagon", role: .destructive, action: stopBottle)
+                .disabled(isStopping)
+                .help("Force stop everything running in this bottle, whichever Wine engine started it")
             Menu {
                 Button("tab.programs", systemImage: "app.badge") { sheet = .programs }
                 Button("Running Processes", systemImage: "list.bullet.rectangle") { sheet = .processes }
@@ -101,6 +105,19 @@ struct BottleView: View {
         }
         .labelStyle(.titleAndIcon)
         .disabled(!bottle.isAvailable)
+    }
+
+    private func stopBottle() {
+        isStopping = true
+        Task {
+            // Stops servers from every engine first, so this works even if the bottle's engine is gone.
+            do {
+                try await Wine.killBottleAndWait(bottle: bottle)
+            } catch {
+                await Wine.stopAllWineservers(for: bottle)
+            }
+            isStopping = false
+        }
     }
 }
 

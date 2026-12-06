@@ -86,8 +86,8 @@ public struct WineLaunchFailure: Error, Equatable, LocalizedError {
             return WineLaunchFailure(
                 reason: .wineServerVersionMismatch,
                 message: "Wine is connected to an incompatible wineserver.",
-                recoveryAdvice: "Kill the bottle, then try again. "
-                    + "If you just changed Wine engines, quit Rum and reopen it.",
+                recoveryAdvice: "A program from another Wine engine is still running in this bottle. "
+                    + "Use Stop Bottle in the bottle's settings, then try again.",
                 logURL: logURL
             )
         }

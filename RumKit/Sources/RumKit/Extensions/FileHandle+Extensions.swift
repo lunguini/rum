@@ -75,7 +75,7 @@ extension FileHandle {
         header += "Bottle URL: \(bottle.url.path)\n\n"
 
         if let installedVersion = RumWineInstaller.installedWineVersion() {
-            header += "Installed Wine Version: \(installedVersion)\n"
+            header += "Global Default Engine: \(installedVersion)\n"
         }
         if let engine = try? RumWineInstaller.wineEngine(for: bottle.settings.wineEngineID) {
             header += "Wine Engine: \(engine.displayName)\n"
@@ -86,7 +86,7 @@ extension FileHandle {
         } else {
             header += "Wine Engine: global default\n"
         }
-        header += "Bottle Wine Version: \(bottle.settings.wineVersion)\n"
+        header += "Bottle Created With Wine: \(bottle.settings.wineVersion)\n"
         header += "Windows Version: \(bottle.settings.windowsVersion)\n"
         header += "Architecture: \(bottle.settings.architecture.rawValue)\n"
         header += "Graphics Backend: \(graphicsBackend.rawValue)\n"

@@ -322,6 +322,8 @@ public class Wine {
     }
 
     public static func killBottleAndWait(bottle: Bottle) async throws {
+        // A server left by a previously selected engine won't answer this engine's wineserver.
+        await stopAllWineservers(for: bottle)
         _ = try await runWineserver(["-k"], bottle: bottle)
         _ = try await runWineserver(["-w"], bottle: bottle)
     }

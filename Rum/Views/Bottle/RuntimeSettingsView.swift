@@ -167,6 +167,8 @@ struct RuntimeSettingsView: View {
         let engineID = pendingSelection == Self.followGlobalID ? nil : pendingSelection
         bottle.settings.wineEngineID = engineID
         reconcileRenderer(for: engineID)
+        // The old engine's wineserver would block every launch with the new one.
+        Task { [bottle] in await Wine.stopAllWineservers(for: bottle) }
         self.pendingSelection = nil
         pickerSelection = bottle.settings.wineEngineID ?? Self.followGlobalID
     }
