@@ -249,7 +249,7 @@ final class OpenGLRendererTests: XCTestCase {
         XCTAssertEqual(
             release.downloadURL?.absoluteString,
             "https://github.com/metalsharp/WineMetalGL/releases/download/"
-                + "winemetalgl-4.2.0/winemetalgl-4.2.0-x86_64.tar.gz"
+                + "winemetalgl-4.5.2/winemetalgl-4.5.2-x86_64.tar.gz"
         )
         XCTAssertEqual(release.sha256.count, 64)
     }

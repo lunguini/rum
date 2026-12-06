@@ -4,7 +4,7 @@
 
 ### New Features
 
-- OpenGL up to 4.6 through WineMetalGL: choose it under a bottle's Graphics → OpenGL and Rum installs it, for games that need OpenGL 3.3 or newer. Needs a Wine 11 engine
+- OpenGL up to 4.6 through WineMetalGL: choose it under a bottle's Graphics → OpenGL and Rum installs it, for games that need OpenGL 3.3 or newer. Needs a Wine 11 engine (WineMetalGL 4.5.2)
 - When a game reports that it needs newer OpenGL, Rum says so and offers to switch the bottle to WineMetalGL and relaunch it
 - Sikarugir Wine 11 engines can be installed and used; before, every program they started exited immediately
 - Steam draws again on Sikarugir Wine 11: Rum now keeps and uses the DXMT build Sikarugir's template pairs with its engines, and allows DXMT swap chains across processes (Chromium-based apps such as Steam need both). Existing installs fetch the template once in the background
