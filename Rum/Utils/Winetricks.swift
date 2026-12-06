@@ -61,14 +61,33 @@ class Winetricks {
         let fileManager = FileManager.default
         let libraryFolder = RumWineInstaller.libraryFolder
 
+        // Older versions cached failures (an HTTP error page as the script, an empty verb list);
+        // drop those so they are fetched again.
+        if let script = try? FileHandle(forReadingFrom: winetricksURL) {
+            let head = try? script.read(upToCount: 2)
+            try? script.close()
+            if head != Data("#!".utf8) {
+                try? fileManager.removeItem(at: winetricksURL)
+            }
+        }
+        if let verbs = try? String(contentsOf: verbsURL, encoding: .utf8), !verbs.contains("=====") {
+            try? fileManager.removeItem(at: verbsURL)
+        }
+
         if !fileManager.fileExists(atPath: winetricksURL.path(percentEncoded: false)) {
             guard let winetricksDownloadURL else { return false }
             do {
                 if !fileManager.fileExists(atPath: libraryFolder.path(percentEncoded: false)) {
                     try fileManager.createDirectory(at: libraryFolder, withIntermediateDirectories: true)
                 }
-                let (data, _) = try await URLSession.shared.data(from: winetricksDownloadURL)
-                try data.write(to: winetricksURL)
+                let (data, response) = try await URLSession.shared.data(from: winetricksDownloadURL)
+                // Don't save an error page as the script: it would count as installed forever.
+                let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+                guard status == 200, data.starts(with: Data("#!".utf8)) else {
+                    print("Failed to download winetricks: HTTP \(status)")
+                    return false
+                }
+                try data.write(to: winetricksURL, options: .atomic)
                 try fileManager.setAttributes(
                     [.posixPermissions: 0o755],
                     ofItemAtPath: winetricksURL.path(percentEncoded: false)
@@ -88,6 +107,7 @@ class Winetricks {
 
     /// Runs `winetricks list-all` headlessly and captures its output into `verbs.txt`. The
     /// output is already grouped as `===== category =====` blocks, which `parseVerbs` expects.
+    /// Nothing is written when the command fails or lists no categories, so it is retried next time.
     private static func generateVerbs() async {
         guard let resourcesURL = Bundle.main.url(forResource: "cabextract", withExtension: nil)?
             .deletingLastPathComponent() else { return }
@@ -102,7 +122,8 @@ class Winetricks {
         process.executableURL = URL(fileURLWithPath: "/bin/zsh")
         process.arguments = [
             "-c",
-            #"PATH="\#(binPath):\#(resPath):$PATH" WINE=\#(wineName) "\#(tricks)" list-all"#
+            "PATH=\("\(binPath):\(resPath)".shellQuoted):$PATH WINE=\(wineName.shellQuoted)"
+                + " \(tricks.shellQuoted) list-all"
         ]
         let pipe = Pipe()
         process.standardOutput = pipe
@@ -112,7 +133,12 @@ class Winetricks {
             try process.run()
             let data = pipe.fileHandleForReading.readDataToEndOfFile()
             process.waitUntilExit()
-            try data.write(to: verbsURL)
+            guard process.terminationStatus == 0,
+                  let output = String(data: data, encoding: .utf8), output.contains("=====") else {
+                print("winetricks list-all failed (status \(process.terminationStatus)); not caching its output")
+                return
+            }
+            try data.write(to: verbsURL, options: .atomic)
         } catch {
             print("Failed to generate winetricks verbs: \(error)")
         }
@@ -142,45 +168,24 @@ class Winetricks {
         )
         // $PATH must stay outside the quotes so the shell expands it; otherwise winetricks
         // loses /usr/bin and /bin and every helper it shells out to is "command not found".
-        var winetricksCmd = "PATH=\(shellQuote("\(binPath):\(resPath)")):$PATH"
-            + " WINE=\(shellQuote(wineBinary.path))"
-            + " WINEPREFIX=\(shellQuote(prefix))"
+        var winetricksCmd = "PATH=\("\(binPath):\(resPath)".shellQuoted):$PATH"
+            + " WINE=\(wineBinary.path.shellQuoted)"
+            + " WINEPREFIX=\(prefix.shellQuoted)"
         for (key, value) in wineEnvironment where key != "PATH" {
-            winetricksCmd += " \(key)=\(shellQuote(value))"
+            winetricksCmd += " \(key)=\(value.shellQuoted)"
         }
-        winetricksCmd += " \(shellQuote(tricks)) \(command)"
+        winetricksCmd += " \(tricks.shellQuoted) \(command.shellQuoted)"
 
-        let script = """
-        tell application "Terminal"
-            activate
-            do script "\(winetricksCmd)"
-        end tell
-        """
-
-        var error: NSDictionary?
-        if let appleScript = NSAppleScript(source: script) {
-            appleScript.executeAndReturnError(&error)
-
-            if let error = error {
-                print(error)
-                if let description = error["NSAppleScriptErrorMessage"] as? String {
-                    await MainActor.run {
-                        let alert = NSAlert()
-                        alert.messageText = String(localized: "alert.message")
-                        alert.informativeText = String(localized: "alert.info")
-                            + " \(command): "
-                            + description
-                        alert.alertStyle = .critical
-                        alert.addButton(withTitle: String(localized: "button.ok"))
-                        alert.runModal()
-                    }
-                }
-            }
+        let script = AppleScript.terminalScript(running: winetricksCmd)
+        await MainActor.run {
+            guard let message = AppleScript.run(script) else { return }
+            let alert = NSAlert()
+            alert.messageText = String(localized: "alert.message")
+            alert.informativeText = String(localized: "alert.info") + " \(command): " + message
+            alert.alertStyle = .critical
+            alert.addButton(withTitle: String(localized: "button.ok"))
+            alert.runModal()
         }
-    }
-
-    private static func shellQuote(_ value: String) -> String {
-        "'" + value.replacingOccurrences(of: "'", with: "'\\\''") + "'"
     }
 
     static func parseVerbs() async -> [WinetricksCategory] {

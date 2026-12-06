@@ -18,19 +18,22 @@
 
 import Foundation
 import AppKit
-import os.log
 
 extension Program {
     public func run(onStarted: (@Sendable () -> Void)? = nil, onFinished: (@Sendable () -> Void)? = nil) {
         if NSEvent.modifierFlags.contains(.shift) {
-            self.runInTerminal()
+            Task { @MainActor in
+                if let message = self.runInTerminal() {
+                    self.showRunError(message: message)
+                }
+            }
         } else {
             self.runInWine(onStarted: onStarted, onFinished: onFinished)
         }
     }
 
     func runInWine(onStarted: (@Sendable () -> Void)? = nil, onFinished: (@Sendable () -> Void)? = nil) {
-        let arguments = settings.arguments.split { $0.isWhitespace }.map(String.init)
+        let arguments = self.arguments
         let environment = generateEnvironment()
         let programURL = self.url
         let programName = self.name
@@ -68,34 +71,23 @@ extension Program {
         }
     }
 
-    public func generateTerminalCommand() -> String {
+    /// The program's launch arguments from its settings, split on whitespace.
+    public var arguments: [String] {
+        settings.arguments.split { $0.isWhitespace }.map(String.init)
+    }
+
+    /// A shell command that runs the program, with `arguments` (by default the program's own).
+    public func generateTerminalCommand(arguments: [String]? = nil) -> String {
         return Wine.generateRunCommand(
-            at: self.url, bottle: bottle, args: settings.arguments, environment: generateEnvironment(),
+            at: self.url, bottle: bottle, args: arguments ?? self.arguments, environment: generateEnvironment(),
             graphicsBackend: graphicsBackend
         )
     }
 
-    public func runInTerminal() {
-        let wineCmd = generateTerminalCommand().replacingOccurrences(of: "\\", with: "\\\\")
-
-        let script = """
-        tell application "Terminal"
-            activate
-            do script "\(wineCmd)"
-        end tell
-        """
-
-        Task.detached(priority: .userInitiated) {
-            var error: NSDictionary?
-            guard let appleScript = NSAppleScript(source: script) else { return }
-            appleScript.executeAndReturnError(&error)
-
-            if let error = error {
-                Logger.wineKit.error("Failed to run terminal script \(error)")
-                guard let description = error["NSAppleScriptErrorMessage"] as? String else { return }
-                await self.showRunError(message: String(describing: description))
-            }
-        }
+    /// Opens Terminal running the program. Returns the error message if the script failed.
+    @MainActor @discardableResult
+    public func runInTerminal(arguments: [String]? = nil) -> String? {
+        AppleScript.run(AppleScript.terminalScript(running: generateTerminalCommand(arguments: arguments)))
     }
 
     /// `relaunch` starts the program again the way it was started, for actions that fix the problem.

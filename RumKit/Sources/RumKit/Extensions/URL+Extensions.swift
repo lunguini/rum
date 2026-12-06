@@ -28,6 +28,23 @@ extension String {
         }
         return str
     }
+
+    /// The string as one POSIX shell word: wrapped in single quotes, so nothing in it
+    /// (spaces, `;`, `$`, backticks, quotes) is interpreted by the shell.
+    public var shellQuoted: String {
+        "'" + replacingOccurrences(of: "'", with: #"'\''"#) + "'"
+    }
+
+    /// The string escaped for use between the double quotes of an AppleScript string literal.
+    public var appleScriptEscaped: String {
+        replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "\"", with: "\\\"")
+    }
+
+    /// The string as a complete AppleScript string literal, quotes included.
+    public var appleScriptLiteral: String {
+        "\"" + appleScriptEscaped + "\""
+    }
 }
 
 extension URL {

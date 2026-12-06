@@ -18,38 +18,25 @@
 
 import Foundation
 import AppKit
+import RumKit
 
 class RumCmd {
+    /// Links `/usr/local/bin/rum` to the bundled CLI. Uses AppleScript because there is no good
+    /// API for privileged file operations; the path goes through `quoted form of`.
+    @MainActor
     static func install() async {
-        let rumCmdURL = Bundle.main.url(forResource: "RumCmd", withExtension: nil)
-
-        if let rumCmdURL = rumCmdURL {
-            // swiftlint:disable line_length
-            let script = """
-            do shell script "ln -fs \(rumCmdURL.path(percentEncoded: false)) /usr/local/bin/rum" with administrator privileges
-            """
-            // swiftlint:enable line_length
-
-            var error: NSDictionary?
-            // Use AppleScript because somehow in 2023 Apple doesn't have good privileged file ops APIs
-            if let appleScript = NSAppleScript(source: script) {
-                appleScript.executeAndReturnError(&error)
-
-                if let error = error {
-                    print(error)
-                    if let description = error["NSAppleScriptErrorMessage"] as? String {
-                        await MainActor.run {
-                            let alert = NSAlert()
-                            alert.messageText = String(localized: "alert.message")
-                            alert.informativeText = String(localized: "alert.info")
-                                + description
-                            alert.alertStyle = .critical
-                            alert.addButton(withTitle: String(localized: "button.ok"))
-                            alert.runModal()
-                        }
-                    }
-                }
-            }
-        }
+        guard let rumCmdURL = Bundle.main.url(forResource: "RumCmd", withExtension: nil) else { return }
+        let path = rumCmdURL.path(percentEncoded: false).appleScriptLiteral
+        let script = """
+        do shell script "mkdir -p /usr/local/bin && ln -fs " & quoted form of \(path) & " /usr/local/bin/rum" \
+        with administrator privileges
+        """
+        guard let message = AppleScript.run(script) else { return }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "alert.message")
+        alert.informativeText = String(localized: "alert.info") + message
+        alert.alertStyle = .critical
+        alert.addButton(withTitle: String(localized: "button.ok"))
+        alert.runModal()
     }
 }
