@@ -175,7 +175,13 @@ extension Rum {
 
             let url = URL(fileURLWithPath: path)
             let program = Program(url: url, bottle: bottle)
-            program.runInTerminal()
+            // Runs synchronously on the main thread, so the script has run before the CLI exits.
+            // Without arguments on the command line, the program's saved arguments are used.
+            let args = args.isEmpty ? nil : args
+            let failure = MainActor.assumeIsolated { program.runInTerminal(arguments: args) }
+            if let failure {
+                throw ValidationError("Could not open Terminal: \(failure)")
+            }
         }
     }
 
