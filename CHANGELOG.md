@@ -17,6 +17,12 @@
 
 ### Fixes
 
+- "Use WineMetalGL and Relaunch" works while something else runs in the bottle, keeps play time tracking, and only switches the setting once WineMetalGL is installed
+- The OpenGL hint no longer appears after a clean run because of a log line; it needs the game's own error dialog, or a failed exit
+- Stopping bottles skips idle ones and stops several at once, so quitting with several bottles no longer runs out of time
+- Updating or removing WineMetalGL asks before stopping your bottles; the engine-switch dialog says running programs are stopped
+- Turning WineMetalGL off keeps the backup of Wine's own OpenGL when the file was changed by hand
+- Rum now requires macOS Sequoia 15, which DXMT and WineMetalGL need; the README and website said 26
 - Stop Bottle in a bottle's toolbar force-stops it, whichever Wine engine started it
 - Switching a bottle's Wine engine stops the old engine's wineserver, so launches no longer fail with "version mismatch"
 - Launch logs name the global default engine and the Wine a bottle was created with, instead of two "Wine Version" lines

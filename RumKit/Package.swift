@@ -22,7 +22,7 @@ import PackageDescription
 let package = Package(
     name: "RumKit",
     platforms: [
-        .macOS(.v14)
+        .macOS("15.0")
     ],
     products: [
         .library(

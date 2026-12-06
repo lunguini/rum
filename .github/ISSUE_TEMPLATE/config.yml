@@ -2,4 +2,4 @@ blank_issues_enabled: false
 contact_links:
   - name: Rum website
     url: https://rum.lunguini.com
-    about: Install instructions, features and where to find the logs to attach to a report.
+    about: Install instructions and what Rum can do. To attach a launch log, choose File → Open Logs Folder in Rum.

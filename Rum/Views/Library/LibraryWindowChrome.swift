@@ -22,13 +22,9 @@ import SwiftUI
 /// so controls drawn on top still get their clicks.
 struct WindowDragArea: View {
     var body: some View {
-        if #available(macOS 15.0, *) {
-            Color.clear
-                .contentShape(Rectangle())
-                .gesture(WindowDragGesture())
-                .allowsWindowActivationEvents(true)
-        } else {
-            Color.clear
-        }
+        Color.clear
+            .contentShape(Rectangle())
+            .gesture(WindowDragGesture())
+            .allowsWindowActivationEvents(true)
     }
 }

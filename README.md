@@ -39,7 +39,8 @@ Rum 2 is in beta. Rum 1 is still available if you need it (see [Install](#instal
 
 ## Install
 
-Requires an Apple Silicon (M-series) Mac with macOS Tahoe 26.0 or later.
+Requires an Apple Silicon (M-series) Mac with macOS Sequoia 15 or later. Rum is developed and
+tested on macOS Tahoe 26.
 
 ### Homebrew
 
@@ -64,7 +65,8 @@ Download `Rum.zip` from the [latest release](https://github.com/lunguini/rum/rel
 it and move `Rum.app` to Applications. Rum isn't notarized yet, so macOS blocks the first launch:
 right-click `Rum.app`, choose **Open**, then **Open** again.
 
-Rum updates itself from the app; Homebrew installs also update with `brew upgrade`.
+Rum tells you when a new release is out (**Rum → Check for Updates…**) and links to it; Homebrew
+installs update with `brew upgrade`.
 
 ## Getting started
 
@@ -146,8 +148,8 @@ rum run "My Bottle" setup.exe     # run a program in a bottle
 eval "$(rum shellenv "My Bottle")"  # use the bottle's Wine in this shell
 ```
 
-`rum --help` lists every command, including `add`, `export`, `delete`, `remove` and Wine
-install/uninstall.
+`rum --help` lists every command, including `add` (an existing bottle), `remove` (from Rum's list)
+and `delete` (from disk).
 
 ## Development
 
@@ -188,8 +190,7 @@ Rum is possible thanks to:
 - [WineMetalGL](https://github.com/metalsharp/WineMetalGL) by MetalSharp
 - [Game Porting Toolkit](https://developer.apple.com/games/game-porting-toolkit) and D3DMetal by Apple
 - [MoltenVK](https://github.com/KhronosGroup/MoltenVK) by the Khronos Group
-- [Sparkle](https://github.com/sparkle-project/Sparkle),
-  [SemanticVersion](https://github.com/SwiftPackageIndex/SemanticVersion),
+- [SemanticVersion](https://github.com/SwiftPackageIndex/SemanticVersion),
   [swift-argument-parser](https://github.com/apple/swift-argument-parser) and
   [SwiftyTextTable](https://github.com/scottrhoyt/SwiftyTextTable)
 

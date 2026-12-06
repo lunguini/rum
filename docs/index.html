@@ -217,7 +217,7 @@
       <p class="sub">Rum wraps Wine in a native SwiftUI app, so you spend your time playing instead of editing prefixes.</p>
       <div class="grid">
         <div class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6l-.6 5.6A3 3 0 0 0 5.1 17.5c1 0 1.9-.5 2.4-1.3L9 14h6l1.5 2.2c.5.8 1.4 1.3 2.4 1.3a3 3 0 0 0 3-3.3l-.6-5.6A4 4 0 0 0 17.3 5Z"/></svg></div><h3>A real game library</h3><p>Cover art, play time, Recently Played and one-click launch for every game and app you add.</p></div>
-        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></div><h3>Modern graphics</h3><p>DXVK, DXMT, WineD3D and D3DMetal, with Rum checking the renderer before launch instead of after a crash.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></div><h3>Modern graphics</h3><p>DXVK, DXMT, WineD3D and D3DMetal for Direct3D, and WineMetalGL for OpenGL up to 4.6. Rum checks the renderer before launch instead of after a crash.</p></div>
         <div class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4M10.5 2v4.5L8 10v10a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V10l-2.5-3.5V2"/><path d="M8 14h8"/></svg></div><h3>Bottles made easy</h3><p>Create and manage Wine bottles without the terminal. Winetricks, environment and runtime settings are built in.</p></div>
         <div class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6M10 2v6.5L4.6 18.2A2.5 2.5 0 0 0 6.8 22h10.4a2.5 2.5 0 0 0 2.2-3.8L14 8.5V2"/><path d="M7 15h10"/></svg></div><h3>Multiple Wine engines</h3><p>Keep Gcenx and Sikarugir engines side by side and pin a different one to each bottle.</p></div>
         <div class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></div><h3>Per-game graphics</h3><p>Run one game on DXMT and another on DXVK in the same bottle, and switch from the library when one misbehaves.</p></div>
@@ -258,7 +258,7 @@
       <div class="tracks">
         <div class="track alpha">
           <h3>Rum 2 <span class="tag">Beta</span></h3>
-          <p>The redesigned game library, kept up to date through Homebrew or in the app. Please <a href="https://github.com/lunguini/rum/issues">report what you find</a>.</p>
+          <p>The redesigned game library. Homebrew keeps it up to date, and Rum tells you when a new release is out. Please <a href="https://github.com/lunguini/rum/issues">report what you find</a>.</p>
           <div class="cmd">
             <code>brew install --cask lunguini/tap/rum</code>
             <button class="copy" type="button" data-copy="brew install --cask lunguini/tap/rum">Copy</button>
@@ -284,7 +284,7 @@
       </div>
       <div class="requirements">
         <span>Apple Silicon (M-series) Mac</span>
-        <span>macOS Tahoe 26.0 or later</span>
+        <span>macOS Sequoia 15 or later</span>
         <span>Downloaded the zip? Right-click Rum.app → Open the first time, as Rum isn't notarized yet</span>
       </div>
     </div>
@@ -302,7 +302,7 @@
         <li><a href="https://github.com/Sikarugir-App/Engines">Sikarugir engines</a> by the Sikarugir/Gcenx community</li>
         <li><a href="https://developer.apple.com/games/game-porting-toolkit">Game Porting Toolkit</a> by Apple</li>
         <li><a href="https://github.com/KhronosGroup/MoltenVK">MoltenVK</a> by KhronosGroup</li>
-        <li><a href="https://github.com/sparkle-project/Sparkle">Sparkle</a> by sparkle-project</li>
+        <li><a href="https://github.com/metalsharp/WineMetalGL">WineMetalGL</a> by MetalSharp</li>
         <li><a href="https://www.winehq.org">WineHQ</a> and <a href="https://www.codeweavers.com">CodeWeavers</a></li>
       </ul>
       <div class="support" id="sponsor">

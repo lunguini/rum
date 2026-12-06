@@ -105,36 +105,34 @@ struct ConfigView: View {
                     }
                 }
                 VirtualDesktopSettingsView(bottle: bottle)
-                if #available(macOS 15, *) {
-                    Toggle(isOn: $bottle.settings.avxEnabled) {
-                        VStack(alignment: .leading) {
-                            Text("config.avx")
-                            if bottle.settings.avxEnabled {
-                                HStack(alignment: .firstTextBaseline) {
-                                    Image(systemName: "exclamationmark.triangle.fill")
-                                        .symbolRenderingMode(.multicolor)
-                                        .font(.subheadline)
-                                    Text("config.avx.warning")
-                                        .fontWeight(.light)
-                                        .font(.subheadline)
-                                }
+                Toggle(isOn: $bottle.settings.avxEnabled) {
+                    VStack(alignment: .leading) {
+                        Text("config.avx")
+                        if bottle.settings.avxEnabled {
+                            HStack(alignment: .firstTextBaseline) {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                                    .symbolRenderingMode(.multicolor)
+                                    .font(.subheadline)
+                                Text("config.avx.warning")
+                                    .fontWeight(.light)
+                                    .font(.subheadline)
                             }
                         }
                     }
                 }
             }
-            RuntimeSettingsView(
-                bottle: bottle,
-                isExpanded: $runtimeSectionExpanded
-            )
-            GraphicsSettingsView(
-                bottle: bottle,
-                isExpanded: $dxvkSectionExpanded
-            )
-            Section("config.title.metal", isExpanded: $metalSectionExpanded) {
-                Toggle(isOn: $bottle.settings.metalHud) {
-                    Text("config.metalHud")
-                }
+        }
+        RuntimeSettingsView(
+            bottle: bottle,
+            isExpanded: $runtimeSectionExpanded
+        )
+        GraphicsSettingsView(
+            bottle: bottle,
+            isExpanded: $dxvkSectionExpanded
+        )
+        Section("config.title.metal", isExpanded: $metalSectionExpanded) {
+            Toggle(isOn: $bottle.settings.metalHud) {
+                Text("config.metalHud")
                 Toggle(isOn: $bottle.settings.metalTrace) {
                     Text("config.metalTrace")
                     Text("config.metalTrace.info")
