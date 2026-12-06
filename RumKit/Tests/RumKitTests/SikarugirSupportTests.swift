@@ -57,6 +57,60 @@ final class SikarugirSupportTests: XCTestCase {
         )
     }
 
+    func testTemplateAppKeepsRenderersInSharedSupport() throws {
+        let wrapperFolder = temporaryLibrary.appending(path: "Sikarugir/Wrapper")
+        let contents = wrapperFolder.appending(path: "Template-1.0.29.app/Contents")
+        try makeFile(contents.appending(path: "Frameworks/libinotify.0.dylib"))
+        try makeDXMTPayload(at: contents.appending(path: "SharedSupport/renderer/dxmt/wine"))
+
+        let found = RumWineInstaller.sikarugirTemplateRendererRoot(for: .dxmt, in: wrapperFolder)
+        XCTAssertEqual(
+            found?.resolvingSymlinksInPath(),
+            contents.appending(path: "SharedSupport/renderer/dxmt").resolvingSymlinksInPath()
+        )
+    }
+
+    func testInstallingTemplateKeepsItsDXMTButNotD3DMetal() async throws {
+        let sourceContainer = temporaryLibrary.appending(path: "template-archive-source")
+        let contents = sourceContainer.appending(path: "Template-1.0.29.app/Contents")
+        try makeFile(contents.appending(path: "Frameworks/libinotify.0.dylib"))
+        try makeDXMTPayload(at: contents.appending(path: "SharedSupport/renderer/dxmt/wine"))
+        try makeFile(contents.appending(path: "SharedSupport/renderer/d3dmetal/wine/x86_64-windows/d3d12.dll"))
+        let archive = temporaryLibrary.deletingLastPathComponent()
+            .appending(path: "template-\(UUID().uuidString).tar.xz")
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/tar")
+        process.arguments = ["-cJf", archive.path, "-C", sourceContainer.path, "Template-1.0.29.app"]
+        try process.run()
+        process.waitUntilExit()
+
+        let library = temporaryLibrary.appending(path: "Library")
+        try await RumWineInstaller.installSikarugirSupport(from: archive, version: "Template-1.0.29", in: library)
+
+        let version = library.appending(path: "SikarugirSupport/Template-1.0.29")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: version.appending(path: "renderer/dxmt/wine").path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: version.appending(path: "renderer/d3dmetal").path))
+        XCTAssertTrue(RumWineInstaller.hasManagedSikarugirTemplate(atLeast: "Template-1.0.29", in: library))
+        let stored = RumWineInstaller.sikarugirTemplateRendererRoot(for: .dxmt, libraryFolder: library)
+        XCTAssertEqual(
+            stored?.resolvingSymlinksInPath(),
+            version.appending(path: "renderer/dxmt").resolvingSymlinksInPath()
+        )
+
+        // A copy from before renderers were kept is replaced once.
+        try FileManager.default.removeItem(at: version.appending(path: "renderer"))
+        XCTAssertFalse(RumWineInstaller.hasManagedSikarugirTemplate(atLeast: "Template-1.0.29", in: library))
+    }
+
+    func testDXMTLaunchesAllowCrossProcessSwapchains() {
+        let library = temporaryLibrary.appending(path: "Empty")
+        XCTAssertEqual(
+            RumWineInstaller.graphicsEnvironment(for: .dxmt, in: library)["DXMT_ALLOW_CROSS_PROCESS_SWAPCHAIN"], "1"
+        )
+        let dxvk = RumWineInstaller.graphicsEnvironment(for: .dxvk, in: library)
+        XCTAssertNil(dxvk["DXMT_ALLOW_CROSS_PROCESS_SWAPCHAIN"])
+    }
+
     func testTemplateReleaseListPrefersNewestTemplateAsset() throws {
         let releases = [
             GcenxRelease(

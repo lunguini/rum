@@ -74,9 +74,10 @@ extension RumWineInstaller {
             engineName: engine.displayName,
             wineRootURL: root,
             macDriverExportsRequiredAPI: exportsRequiredAPI,
+            // Sikarugir engines get the DXMT build their template pairs with them, before Rum's own.
             dxmtRootURL: findDXMTRoot(in: root)
-                ?? installedDXMTRoot(in: libraryFolder)
-                ?? templateDXMTRoot,
+                ?? templateDXMTRoot
+                ?? installedDXMTRoot(in: libraryFolder),
             d3dmetalRootURL: findD3DMetalRoot(in: root)
                 ?? templateD3DMetalRoot
         )
@@ -143,6 +144,12 @@ extension RumWineInstaller {
                 result["CX_ROOT"] = engine.wineURL.path
                 result["CX_GRAPHICS_BACKEND"] = backend.crossOverValue
             }
+        }
+
+        if backend == .dxmt {
+            // Chromium-based apps (Steam, launchers) render in one process into another's window;
+            // DXMT builds that support it only allow that when asked. Older builds ignore it.
+            result["DXMT_ALLOW_CROSS_PROCESS_SWAPCHAIN"] = "1"
         }
 
         if backend == .d3dmetal {

@@ -69,6 +69,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Older installs kept only the Sikarugir template's Frameworks; Sikarugir's Wine 11 needs the
+        // template's DXMT too. Does nothing when there's no Sikarugir engine or it's current.
+        Task.detached(priority: .background) {
+            await RumWineInstaller.refreshSikarugirTemplateIfNeeded()
+        }
         if !hasShownMoveToApplicationsAlert && !AppDelegate.insideAppsFolder {
             DispatchQueue.main.asyncAfter(deadline: .now()) {
                 NSApp.activate(ignoringOtherApps: true)

@@ -17,6 +17,7 @@
 //
 
 import Foundation
+import os.log
 
 public struct SikarugirTemplateRelease: Identifiable, Equatable, Sendable {
     public let version: String
@@ -158,6 +159,7 @@ extension RumWineInstaller {
         do {
             try FileManager.default.createDirectory(at: versionDirectory, withIntermediateDirectories: true)
             try FileManager.default.moveItem(at: frameworks, to: destination)
+            try storeTemplateRenderers(from: app, in: versionDirectory)
             try? FileManager.default.removeItem(at: backup)
         } catch {
             try? FileManager.default.removeItem(at: versionDirectory)
@@ -182,5 +184,36 @@ extension RumWineInstaller {
             result.append(allowed.contains(scalar) ? Character(String(scalar)) : "-")
         }
         return result.isEmpty || result == "." || result == ".." ? UUID().uuidString : result
+    }
+}
+
+extension RumWineInstaller {
+    /// Keep the DXMT build Sikarugir pairs with its engines; its Wine 11 needs it for apps that
+    /// present across processes, like Steam. The template's D3DMetal stays behind: Rum doesn't
+    /// download Apple's runtime. The `renderer` folder is created even when the template has no DXMT,
+    /// which marks the copy as complete so it isn't downloaded again.
+    static func storeTemplateRenderers(from app: URL, in versionDirectory: URL) throws {
+        let renderer = versionDirectory.appending(path: "renderer")
+        try FileManager.default.createDirectory(at: renderer, withIntermediateDirectories: true)
+        let templateDXMT = app.appending(path: "Contents/SharedSupport/renderer/dxmt")
+        if FileManager.default.fileExists(atPath: templateDXMT.path) {
+            try FileManager.default.moveItem(at: templateDXMT, to: renderer.appending(path: "dxmt"))
+        }
+    }
+
+    /// Bring Rum's Sikarugir template up to date when a Sikarugir engine is installed but the
+    /// template is older than the latest, or was stored without its DXMT. Runs once at launch, in
+    /// the background; a failure leaves things as they were.
+    public static func refreshSikarugirTemplateIfNeeded(in libraryFolder: URL = libraryFolder) async {
+        guard installedWineEngines(in: libraryFolder).contains(where: { $0.kind == .sikarugir }),
+              let latest = await fetchLatestSikarugirTemplateRelease(),
+              !hasManagedSikarugirTemplate(atLeast: latest.version, in: libraryFolder) else { return }
+        do {
+            let archive = try await downloadVerified(latest)
+            try await installSikarugirSupport(from: archive, version: latest.version, in: libraryFolder)
+            linkSikarugirSupportLibraries(in: libraryFolder)
+        } catch {
+            Logger.wineKit.error("Couldn't refresh the Sikarugir template: \(error.localizedDescription)")
+        }
     }
 }

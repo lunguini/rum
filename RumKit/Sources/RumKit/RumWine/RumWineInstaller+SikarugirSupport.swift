@@ -56,9 +56,15 @@ extension RumWineInstaller {
 
     /// Whether Rum's own template copy is `version` or newer. Templates Rum didn't install (the
     /// Sikarugir app's) don't count, since Rum can't tell or update their version.
+    /// A copy without a `renderer` folder (Rum kept only `Frameworks` before 2.0.0-beta.2) counts as
+    /// out of date, so it gets replaced once with one that has the template's DXMT.
     static func hasManagedSikarugirTemplate(atLeast version: String, in libraryFolder: URL) -> Bool {
-        guard let installed = managedSikarugirTemplateFrameworksURL(in: libraryFolder)?
-            .deletingLastPathComponent().lastPathComponent else { return false }
+        guard let frameworks = managedSikarugirTemplateFrameworksURL(in: libraryFolder) else { return false }
+        let versionDirectory = frameworks.deletingLastPathComponent()
+        guard FileManager.default.fileExists(atPath: versionDirectory.appending(path: "renderer").path) else {
+            return false
+        }
+        let installed = versionDirectory.lastPathComponent
         return installed.localizedStandardCompare(version) != .orderedAscending
     }
 
@@ -92,7 +98,13 @@ extension RumWineInstaller {
             frameworks = sikarugirTemplateFrameworksURL(for: libraryFolder)
         }
         guard let frameworks else { return nil }
+        return sikarugirTemplateRendererRoot(for: backend, frameworks: frameworks)
+    }
 
+    /// A template's renderer folder, wherever this template layout keeps it: `SharedSupport/renderer`
+    /// in a template app, `renderer` beside Rum's own `Frameworks` copy, or `Frameworks/renderer` in
+    /// older templates.
+    static func sikarugirTemplateRendererRoot(for backend: GraphicsBackend, frameworks: URL) -> URL? {
         let rendererName: String
         switch backend {
         case .dxmt:
@@ -102,6 +114,13 @@ extension RumWineInstaller {
         case .wineD3D, .dxvk:
             return nil
         }
-        return frameworks.appending(path: "renderer/\(rendererName)")
+        let contents = frameworks.deletingLastPathComponent()
+        return [
+            contents.appending(path: "SharedSupport/renderer"),
+            contents.appending(path: "renderer"),
+            frameworks.appending(path: "renderer")
+        ]
+        .map { $0.appending(path: rendererName) }
+        .first { FileManager.default.fileExists(atPath: $0.path) }
     }
 }

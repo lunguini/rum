@@ -7,6 +7,7 @@
 - OpenGL up to 4.6 through WineMetalGL: choose it under a bottle's Graphics → OpenGL and Rum installs it, for games that need OpenGL 3.3 or newer. Needs a Wine 11 engine
 - When a game reports that it needs newer OpenGL, Rum says so and offers to switch the bottle to WineMetalGL and relaunch it
 - Sikarugir Wine 11 engines can be installed and used; before, every program they started exited immediately
+- Steam draws again on Sikarugir Wine 11: Rum now keeps and uses the DXMT build Sikarugir's template pairs with its engines, and allows DXMT swap chains across processes (Chromium-based apps such as Steam need both). Existing installs fetch the template once in the background
 - DXMT works on Sikarugir Wine 11: its loader ignores the variable Rum used to load DXMT, so Direct3D 11 quietly fell back to WineD3D at feature level 9_3 and Steam's window stayed blank
 - Launches on Sikarugir Wine 11 are no longer stopped with "Wine failed to allocate virtual memory": the failed mapping attempts it logs at the top of the address space are harmless
 
