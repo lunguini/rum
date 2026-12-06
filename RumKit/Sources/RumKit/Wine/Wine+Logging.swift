@@ -21,7 +21,7 @@ import Foundation
 extension Wine {
     public static let logsFolder = FileManager.default.urls(
         for: .libraryDirectory, in: .userDomainMask
-    )[0].appending(path: "Logs").appending(path: Bundle.rumBundleIdentifier)
+    )[0].appending(path: "Logs").appending(path: Bundle.rumDataFolderName)
 
     public static func makeFileHandle() throws -> FileHandle {
         try makeLogFile().fileHandle

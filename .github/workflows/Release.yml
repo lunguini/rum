@@ -113,9 +113,17 @@ jobs:
                              args: ["-cr", "#{{appdir}}/Rum.app"]
             end
 
+          \t# Installs from before 2.0.0-beta.2 keep their data under com.adrianlungu.rum.
           \tzap trash: [
+          \t\t"~/Library/Application Support/com.lunguini.rum",
+          \t\t"~/Library/Caches/com.lunguini.rum",
+          \t\t"~/Library/Containers/com.lunguini.rum",
+          \t\t"~/Library/Logs/com.lunguini.rum",
+          \t\t"~/Library/Preferences/com.lunguini.rum.plist",
           \t\t"~/Library/Application Support/com.adrianlungu.rum",
+          \t\t"~/Library/Caches/com.adrianlungu.rum",
           \t\t"~/Library/Containers/com.adrianlungu.rum",
+          \t\t"~/Library/Logs/com.adrianlungu.rum",
           \t\t"~/Library/Preferences/com.adrianlungu.rum.plist",
           \t]
           end

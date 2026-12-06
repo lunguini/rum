@@ -1,7 +1,7 @@
 SCHEME := Rum
 PROJECT := Rum.xcodeproj
 
-# PROFILE=name builds a copy of Rum with its own bundle ID (com.adrianlungu.rum.profile.name), so
+# PROFILE=name builds a copy of Rum with its own bundle ID (com.lunguini.rum.profile.name), so
 # its settings, bottle list, bottles, Wine installs and macOS permissions are separate from yours.
 # Example: make run PROFILE=fresh    ·    make profile-reset PROFILE=fresh    ·    make profiles
 PROFILE ?=
@@ -9,7 +9,9 @@ ifneq ($(PROFILE),)
   ifneq ($(shell echo '$(PROFILE)' | grep -E '^[A-Za-z0-9-]+$$'),$(PROFILE))
     $(error PROFILE may only contain letters, digits and dashes)
   endif
-  PROFILE_ID := com.adrianlungu.rum.profile.$(PROFILE)
+  PROFILE_ID := com.lunguini.rum.profile.$(PROFILE)
+  # Profiles made before the bundle ID change keep their data under the old name.
+  LEGACY_PROFILE_ID := com.adrianlungu.rum.profile.$(PROFILE)
   PROFILE_FLAGS := RUM_PROFILE_SUFFIX=.profile.$(PROFILE)
   DERIVED := build/profiles/$(PROFILE)
 else
@@ -69,10 +71,12 @@ profiles:
 profile-reset:
 	@test -n "$(PROFILE)" || { echo "Usage: make profile-reset PROFILE=name"; exit 1; }
 	-pkill -f "build/profiles/$(PROFILE)/Build/Products/Debug/Rum.app/"
-	-defaults delete "$(PROFILE_ID)" 2>/dev/null
-	@# macOS won't let the container folder or its metadata file be deleted; empty everything else.
-	-find "$(HOME)/Library/Containers/$(PROFILE_ID)" -mindepth 1 -maxdepth 1 \
-		! -name .com.apple.containermanagerd.metadata.plist -exec rm -rf {} +
-	rm -rf "$(HOME)/Library/Application Support/$(PROFILE_ID)" "$(HOME)/Library/Logs/$(PROFILE_ID)"
-	-tccutil reset All "$(PROFILE_ID)"
+	@for id in "$(PROFILE_ID)" "$(LEGACY_PROFILE_ID)"; do \
+		defaults delete "$$id" 2>/dev/null; \
+		: "macOS won't let the container folder or its metadata file be deleted; empty everything else."; \
+		find "$(HOME)/Library/Containers/$$id" -mindepth 1 -maxdepth 1 \
+			! -name .com.apple.containermanagerd.metadata.plist -exec rm -rf {} + 2>/dev/null; \
+		rm -rf "$(HOME)/Library/Application Support/$$id" "$(HOME)/Library/Logs/$$id"; \
+		tccutil reset All "$$id" >/dev/null 2>&1; \
+	done; true
 	@echo "Reset profile $(PROFILE)."

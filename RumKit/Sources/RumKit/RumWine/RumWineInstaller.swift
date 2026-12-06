@@ -48,7 +48,7 @@ public class RumWineInstaller {
     /// The Rum application folder
     public static let applicationFolder = FileManager.default.urls(
         for: .applicationSupportDirectory, in: .userDomainMask
-        )[0].appending(path: Bundle.rumBundleIdentifier)
+        )[0].appending(path: Bundle.rumDataFolderName)
 
     /// The folder of all the library files
     public static let libraryFolder = applicationFolder.appending(path: "Libraries")

@@ -123,7 +123,12 @@ final class SikarugirSupportTests: XCTestCase {
 
     func testInstalledSikarugirTemplateIsDetectedWhenPresent() throws {
         let libraryFolder = FileManager.default.homeDirectoryForCurrentUser
-            .appending(path: "Library/Application Support/com.adrianlungu.rum/Libraries")
+            .appending(path: "Library/Application Support")
+            .appending(path: Bundle.dataFolderName(
+                for: Bundle.currentRumIdentifier,
+                library: FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library")
+            ))
+            .appending(path: "Libraries")
         guard let engine = RumWineInstaller.activeWineEngine(in: libraryFolder),
               engine.kind == .sikarugir,
               RumWineInstaller.sikarugirTemplateFrameworksURL(for: libraryFolder) != nil else {

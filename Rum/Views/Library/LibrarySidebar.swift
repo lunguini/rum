@@ -121,6 +121,13 @@ struct LibrarySidebar: View {
             }
             .buttonStyle(LibrarySidebarFooterButtonStyle(isSelected: false))
             .help("Open Rum on GitHub")
+            Button {
+                if let url = SupportLink.overview { openURL(url) }
+            } label: {
+                footerLabel("Support Rum", icon: "heart")
+            }
+            .buttonStyle(LibrarySidebarFooterButtonStyle(isSelected: false))
+            .help("Ways to support Rum and the Wine builds it uses")
             footerButton("Settings", icon: "gearshape", page: .settings)
                 .help("Settings, bottles and Wine engines")
         }
@@ -294,5 +301,27 @@ private struct LibraryTitleBarButtonStyle: ButtonStyle {
             )
             .contentShape(Rectangle())
             .onHover { isHovering = $0 }
+    }
+}
+
+/// Where people can give to Rum, and to Gcenx, whose Wine and DXVK builds Rum installs. Shown
+/// only where someone looks for it (Help menu, sidebar footer); Rum never asks unprompted.
+struct SupportLink: Identifiable {
+    let title: LocalizedStringKey
+    let url: URL
+
+    var id: String { url.absoluteString }
+
+    /// The website's section listing every way to support Rum.
+    static let overview = URL(string: "https://rum.lunguini.com/#sponsor")
+
+    static var all: [SupportLink] {
+        [(LocalizedStringKey, String)]([
+            ("Sponsor Rum on GitHub…", "https://github.com/sponsors/lunguini"),
+            ("Buy Rum a Coffee on Ko-fi…", "https://ko-fi.com/adyjay"),
+            ("Support Gcenx's Wine Builds…", "https://ko-fi.com/gcenx")
+        ]).compactMap { title, address in
+            URL(string: address).map { SupportLink(title: title, url: $0) }
+        }
     }
 }

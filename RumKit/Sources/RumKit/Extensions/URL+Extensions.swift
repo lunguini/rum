@@ -38,7 +38,8 @@ extension URL {
     public func prettyPath() -> String {
         var prettyPath = path(percentEncoded: false)
         prettyPath = prettyPath
-            .replacingOccurrences(of: Bundle.main.bundleIdentifier ?? Bundle.rumBundleIdentifier, with: "Rum")
+            .replacingOccurrences(of: Bundle.rumDataFolderName, with: "Rum")
+            .replacingOccurrences(of: Bundle.rumBundleIdentifier, with: "Rum")
             .replacingOccurrences(of: "/Users/\(NSUserName())", with: "~")
         return prettyPath
     }

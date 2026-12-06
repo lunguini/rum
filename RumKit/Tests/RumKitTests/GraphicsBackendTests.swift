@@ -310,7 +310,12 @@ final class GraphicsBackendTests: XCTestCase {
     func testInstalledCrossOverGraphicsPayloadIsDetectedWhenPresent() {
         let crossOver = URL(fileURLWithPath: "/Applications/CrossOver.app")
         let library = FileManager.default.homeDirectoryForCurrentUser
-            .appending(path: "Library/Application Support/com.adrianlungu.rum/Libraries")
+            .appending(path: "Library/Application Support")
+            .appending(path: Bundle.dataFolderName(
+                for: Bundle.currentRumIdentifier,
+                library: FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library")
+            ))
+            .appending(path: "Libraries")
         guard FileManager.default.fileExists(atPath: crossOver.path),
               FileManager.default.fileExists(
                 atPath: library.appending(path: "active-external-wine-engine.json").path

@@ -1,5 +1,5 @@
 //
-//  Bundle+Extension.swift
+//  Bundle+Extensions.swift
 //  RumKit
 //
 //  This file is part of Rum.
@@ -19,7 +19,40 @@
 import Foundation
 
 public extension Bundle {
+    /// Rum's bundle identifier since it moved to the lunguini organisation.
+    static let currentRumIdentifier = "com.lunguini.rum"
+    /// The identifier Rum used before, which existing installs keep their data under.
+    static let legacyRumIdentifier = "com.adrianlungu.rum"
+
+    /// The running bundle's identifier. The `rum` CLI has no bundle of its own and uses Rum's.
     static var rumBundleIdentifier: String {
-        return Bundle.main.bundleIdentifier ?? "com.adrianlungu.rum"
+        return Bundle.main.bundleIdentifier ?? currentRumIdentifier
+    }
+
+    /// The folder Rum's data lives in under `~/Library/Application Support`, `Containers` and
+    /// `Logs`. Installs from before the identifier change keep using their existing folders, so
+    /// bottles, engines and the library stay where they are; new installs use the new identifier.
+    /// Decided once per process, so it can't change while Rum runs.
+    static let rumDataFolderName: String = dataFolderName(
+        for: rumBundleIdentifier,
+        library: FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library")
+    )
+
+    /// Only Rum's own identifiers (including `.profile.<name>` builds) map to the legacy folders;
+    /// anything else, such as the test runner, keeps its own identifier.
+    static func dataFolderName(for identifier: String, library: URL) -> String {
+        guard let legacy = legacyIdentifier(for: identifier) else { return identifier }
+        let legacyDataExists = ["Application Support", "Containers"].contains {
+            FileManager.default.fileExists(atPath: library.appending(path: $0).appending(path: legacy).path)
+        }
+        return legacyDataExists ? legacy : identifier
+    }
+
+    /// `com.lunguini.rum[.suffix]` → `com.adrianlungu.rum[.suffix]`; nil for other identifiers.
+    static func legacyIdentifier(for identifier: String) -> String? {
+        guard identifier == currentRumIdentifier || identifier.hasPrefix(currentRumIdentifier + ".") else {
+            return nil
+        }
+        return legacyRumIdentifier + identifier.dropFirst(currentRumIdentifier.count)
     }
 }

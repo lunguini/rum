@@ -96,7 +96,7 @@ struct RumApp: App {
             }
             CommandGroup(replacing: .help) {
                 Button("help.website") {
-                    if let url = URL(string: "https://github.com/lunguini/rum") {
+                    if let url = URL(string: "https://rum.lunguini.com") {
                         openURL(url)
                     }
                 }
@@ -105,10 +105,14 @@ struct RumApp: App {
                         openURL(url)
                     }
                 }
-                Button("help.discord") {
-                    if let url = URL(string: "https://discord.gg/CsqAfs9CnM") {
+                Button("Report an Issue…") {
+                    if let url = URL(string: "https://github.com/lunguini/rum/issues") {
                         openURL(url)
                     }
+                }
+                Divider()
+                ForEach(SupportLink.all) { link in
+                    Button(link.title) { openURL(link.url) }
                 }
             }
         }

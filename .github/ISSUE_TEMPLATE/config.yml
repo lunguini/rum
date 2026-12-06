@@ -1,4 +1,5 @@
 blank_issues_enabled: false
-- name: Discord Support
-    url: https://discord.gg/K4AQukwAke
-    about: Please ask for support first to confirm the issue before submitting a report.
+contact_links:
+  - name: Rum website
+    url: https://rum.lunguini.com
+    about: Install instructions, features and where to find the logs to attach to a report.

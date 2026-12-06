@@ -44,7 +44,12 @@ final class RendererStateTests: XCTestCase {
 
     func testInstalledCrossOverPayloadsCanBeStagedAndRestored() throws {
         let crossOverLibrary = FileManager.default.homeDirectoryForCurrentUser
-            .appending(path: "Library/Application Support/com.adrianlungu.rum/Libraries")
+            .appending(path: "Library/Application Support")
+            .appending(path: Bundle.dataFolderName(
+                for: Bundle.currentRumIdentifier,
+                library: FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library")
+            ))
+            .appending(path: "Libraries")
         let crossOver = URL(fileURLWithPath: "/Applications/CrossOver.app")
         guard FileManager.default.fileExists(atPath: crossOver.path),
               FileManager.default.fileExists(

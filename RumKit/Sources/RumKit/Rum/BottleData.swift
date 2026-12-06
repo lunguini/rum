@@ -23,7 +23,7 @@ public struct BottleData: Codable {
     public static let containerDir = FileManager.default.homeDirectoryForCurrentUser
         .appending(path: "Library")
         .appending(path: "Containers")
-        .appending(path: Bundle.rumBundleIdentifier)
+        .appending(path: Bundle.rumDataFolderName)
 
     public static let bottleEntriesDir = containerDir
         .appending(path: "BottleVM")

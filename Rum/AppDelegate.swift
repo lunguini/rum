@@ -18,6 +18,7 @@
 
 import Foundation
 import SwiftUI
+import RumKit
 
 class AppDelegate: NSObject, NSApplicationDelegate {
     @AppStorage("hasShownMoveToApplicationsAlert") private var hasShownMoveToApplicationsAlert = false
@@ -33,7 +34,24 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillFinishLaunching(_ notification: Notification) {
+        Self.copyDefaultsFromLegacyIdentifier()
         Self.migrateLegacyDefaults()
+    }
+
+    /// Rum's settings live in the defaults domain of its bundle identifier, which changed from
+    /// `com.adrianlungu.rum` to `com.lunguini.rum`. Copy the old settings over once, before any
+    /// window reads them; keys the new domain already has win. The old domain is left alone so an
+    /// older Rum still finds its settings.
+    static func copyDefaultsFromLegacyIdentifier() {
+        let defaults = UserDefaults.standard
+        let markerKey = "copiedLegacyIdentifierDefaults"
+        guard !defaults.bool(forKey: markerKey),
+              let legacy = Bundle.legacyIdentifier(for: Bundle.rumBundleIdentifier) else { return }
+        let current = defaults.persistentDomain(forName: Bundle.rumBundleIdentifier) ?? [:]
+        for (key, value) in defaults.persistentDomain(forName: legacy) ?? [:] where current[key] == nil {
+            defaults.set(value, forKey: key)
+        }
+        defaults.set(true, forKey: markerKey)
     }
 
     /// Moves settings saved under pre-rename keys to their new names. Runs before any window
