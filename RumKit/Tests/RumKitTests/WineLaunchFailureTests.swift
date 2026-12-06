@@ -112,6 +112,26 @@ final class WineLaunchFailureTests: XCTestCase {
         XCTAssertTrue(needsEngine.recoveryAdvice.contains("Wine 11 engine"))
     }
 
+    func testIgnoresMappingAttemptsAtTopOfAddressSpace() {
+        // Sikarugir's Wine 11 logs these on every start, then maps elsewhere and runs normally.
+        let output = """
+        002c:err:virtual:try_map_free_area mmap() error Cannot allocate memory, range 0x7ffffffb0000-0x7ffffffe9000
+        002c:err:virtual:try_map_free_area mmap() error Cannot allocate memory, range 0x7fffff6c0000-0x7fffffff0000
+        0134:err:setupapi:SetupDefaultQueueCallbackW copy error 1812
+        """
+
+        XCTAssertNil(WineLaunchFailure.detect(in: output))
+    }
+
+    func testReportsMappingFailureBelowTopOfAddressSpace() {
+        let output = """
+        002c:err:virtual:try_map_free_area mmap() error Cannot allocate memory, range 0x7ffffffb0000-0x7ffffffe9000
+        002c:err:virtual:try_map_free_area mmap() error Cannot allocate memory, range 0x140000000-0x140024000
+        """
+
+        XCTAssertEqual(WineLaunchFailure.detect(in: output)?.reason, .virtualMemoryAllocation)
+    }
+
     func testDetectsWineNestedSignalStackException() {
         let output = """
         00dc:err:virtual:virtual_setup_exception nested exception on signal stack addr 0x7ff806e9d254
@@ -152,7 +172,8 @@ final class WineLaunchFailureTests: XCTestCase {
         XCTAssertEqual(failure?.message, "Wine is connected to an incompatible wineserver.")
         XCTAssertEqual(
             failure?.recoverySuggestion,
-            "Kill the bottle, then try again. If you just changed Wine engines, quit Rum and reopen it."
+            "A program from another Wine engine is still running in this bottle. "
+                + "Use Stop Bottle in the bottle's settings, then try again."
         )
     }
 

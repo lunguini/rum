@@ -96,7 +96,7 @@ public struct WineLaunchFailure: Error, Equatable, LocalizedError {
         if mentionsUnsupportedOpenGL(output) {
             return openGLVersionUnsupported(canUseWineMetalGL: true, logURL: logURL)
         }
-        if output.contains("err:virtual:try_map_free_area mmap() error Cannot allocate memory") {
+        if containsBlockingMappingFailure(output) {
             return WineLaunchFailure(
                 reason: .virtualMemoryAllocation,
                 message: "Wine failed to allocate virtual memory.",
@@ -113,6 +113,30 @@ public struct WineLaunchFailure: Error, Equatable, LocalizedError {
             )
         }
         return nil
+    }
+
+    private static let mappingFailureMarker = "err:virtual:try_map_free_area mmap() error Cannot allocate memory"
+
+    /// Wine searches the address space from the top, and on recent macOS the topmost ranges below
+    /// 128 TB are taken, so Wine 11 builds (Sikarugir's among them) log failed attempts there on
+    /// every start and then use the next free range. Only a failure below that band means Wine
+    /// actually ran out of places to map.
+    static let topOfAddressSpace: UInt64 = 0x7FFF_0000_0000
+
+    static func containsBlockingMappingFailure(_ output: String) -> Bool {
+        guard output.contains(mappingFailureMarker) else { return false }
+        return output.split(separator: "\n").contains { line in
+            guard line.contains(mappingFailureMarker) else { return false }
+            guard let start = mappingRangeStart(in: line) else { return true }
+            return start < topOfAddressSpace
+        }
+    }
+
+    /// The start of `range 0x<start>-0x<end>` in a `try_map_free_area` line.
+    static func mappingRangeStart(in line: Substring) -> UInt64? {
+        guard let range = line.range(of: "range 0x") else { return nil }
+        let digits = line[range.upperBound...].prefix { $0.isHexDigit }
+        return UInt64(digits, radix: 16)
     }
 
     public static func processExited(status: Int32, logURL: URL?) -> WineLaunchFailure {

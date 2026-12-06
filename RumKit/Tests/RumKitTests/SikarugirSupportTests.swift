@@ -139,6 +139,14 @@ final class SikarugirSupportTests: XCTestCase {
         XCTAssertTrue(environment["DYLD_FALLBACK_LIBRARY_PATH"]?.contains("Frameworks") == true)
     }
 
+    func testOnlySikarugirEnginesGetTheirAppVariable() {
+        XCTAssertEqual(RumWineInstaller.engineKindEnvironment(for: .sikarugir), ["SikarugirAppWine11": "1"])
+        for kind in [WineEngineKind.gcenx, .crossOver, .gamePortingToolkit, .custom] {
+            XCTAssertEqual(RumWineInstaller.engineKindEnvironment(for: kind), [:])
+        }
+        XCTAssertEqual(RumWineInstaller.engineKindEnvironment(for: nil), [:])
+    }
+
     func testSupportLibrariesAreLinkedIntoEngineLibFolder() throws {
         let frameworks = temporaryLibrary.appending(path: "SikarugirSupport/Template-1.0.5/Frameworks")
         try makeFile(frameworks.appending(path: "libinotify.0.dylib"))

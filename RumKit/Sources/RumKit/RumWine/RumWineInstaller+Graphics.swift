@@ -136,6 +136,7 @@ extension RumWineInstaller {
                 to: result["DYLD_FALLBACK_LIBRARY_PATH"]
             )
         }
+        result.merge(engineKindEnvironment(for: engine?.kind), uniquingKeysWith: { _, newValue in newValue })
 
         if engine?.kind == .crossOver {
             if let engine {
@@ -152,6 +153,21 @@ extension RumWineInstaller {
         }
 
         return result
+    }
+
+    /// Variables an engine needs because of who built it, whatever the renderer.
+    ///
+    /// Sikarugir's Wine 11 engines only start child processes when `SikarugirAppWine11` is set,
+    /// as Sikarugir.app's launcher does; without it every program exits with code 1 and no
+    /// message (Sikarugir-App/Sikarugir#295). Sikarugir doesn't support its engines outside its
+    /// own app, so this may stop working with a later engine build. Older engines ignore it.
+    static func engineKindEnvironment(for kind: WineEngineKind?) -> [String: String] {
+        switch kind {
+        case .sikarugir:
+            return ["SikarugirAppWine11": "1"]
+        case .gcenx, .crossOver, .gamePortingToolkit, .custom, nil:
+            return [:]
+        }
     }
 
     private static func unavailableCapabilities(in libraryFolder: URL) -> WineGraphicsCapabilities {
