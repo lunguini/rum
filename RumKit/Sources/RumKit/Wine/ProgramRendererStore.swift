@@ -39,11 +39,19 @@ enum ProgramRendererError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unexpectedFile(let path):
-            return "Rum didn't expect \(path) and won't overwrite it. Move it away and try again."
+            return String(localized: "Rum didn't expect \(path) and won't overwrite it. Move it away and try again.",
+                bundle: .rumKit, comment: "Error; the value is a file path")
         case .folderInUse(let folder, let backend):
-            let renderer = backend.map { "with \($0.displayName)" } ?? "with the bottle's renderer"
-            return "Another program in “\(folder)” is running \(renderer). "
-                + "Programs sharing a folder share its renderer files; quit it first."
+            guard let rendererName = backend?.displayName else {
+                return String(localized: """
+                    Another program in “\(folder)” is running with the bottle's renderer. Programs sharing a folder \
+                    share its renderer files; quit it first.
+                    """, bundle: .rumKit, comment: "Error; the value is a folder name")
+            }
+            return String(localized: """
+                Another program in “\(folder)” is running with \(rendererName). Programs sharing a folder share its \
+                renderer files; quit it first.
+                """, bundle: .rumKit, comment: "Error; the values are a folder name and a renderer")
         }
     }
 }

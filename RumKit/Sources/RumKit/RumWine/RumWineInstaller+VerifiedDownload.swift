@@ -27,10 +27,12 @@ public enum DownloadVerificationError: Error, LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .badStatus(let name, let statusCode):
-            return "Couldn't download \(name): the server answered with HTTP \(statusCode)."
+            return String(localized: "Couldn't download \(name): the server answered with HTTP \(statusCode).",
+                bundle: .rumKit, comment: "Download error: what was downloaded and an HTTP status code")
         case .checksumMismatch(let name, let expected, let actual):
-            return "The \(name) download is damaged or was changed "
-                + "(expected SHA-256 \(expected), got \(actual))."
+            return String(localized: """
+                The \(name) download is damaged or was changed (expected SHA-256 \(expected), got \(actual)).
+                """, bundle: .rumKit, comment: "Download error: what was downloaded and two checksums")
         }
     }
 }

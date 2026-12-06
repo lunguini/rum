@@ -153,9 +153,9 @@ public enum BottleArchitecture: String, CaseIterable, Codable, Equatable, Sendab
     public func pretty() -> String {
         switch self {
         case .win64:
-            return "64-bit"
+            return String(localized: "64-bit", bundle: .rumKit, comment: "A bottle or program architecture")
         case .win32:
-            return "32-bit legacy"
+            return String(localized: "32-bit legacy", bundle: .rumKit, comment: "A bottle or program architecture")
         }
     }
 }
@@ -374,7 +374,9 @@ public enum BottleSettingsError: Error, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .unsupportedFileVersion(let version):
-            return "The bottle's settings are from an unsupported version (\(version))."
+            let versionText = version.description
+            return String(localized: "The bottle's settings are from an unsupported version (\(versionText)).",
+                bundle: .rumKit, comment: "Error; the value is a version number")
         }
     }
 }

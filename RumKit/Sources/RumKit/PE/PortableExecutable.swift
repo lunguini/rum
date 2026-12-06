@@ -33,9 +33,9 @@ public enum Architecture: Hashable {
     public func toString() -> String? {
         switch self {
         case .x32:
-            return "32-bit"
+            return String(localized: "32-bit", bundle: .rumKit, comment: "A bottle or program architecture")
         case .x64:
-            return "64-bit"
+            return String(localized: "64-bit", bundle: .rumKit, comment: "A bottle or program architecture")
         default:
             return nil
         }

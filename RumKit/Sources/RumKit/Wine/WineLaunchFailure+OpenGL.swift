@@ -24,12 +24,17 @@ extension WineLaunchFailure {
     public static func openGLVersionUnsupported(canUseWineMetalGL: Bool, logURL: URL? = nil) -> WineLaunchFailure {
         WineLaunchFailure(
             reason: .openGLVersionUnsupported(canUseWineMetalGL: canUseWineMetalGL),
-            message: "This program needs a newer OpenGL than Apple's OpenGL provides.",
+            message: String(localized: "This program needs a newer OpenGL than Apple's OpenGL provides.",
+                bundle: .rumKit, comment: "Error when a program fails to start"),
             recoveryAdvice: canUseWineMetalGL
-                ? "Use WineMetalGL, which supports OpenGL up to 4.6: choose it under the bottle's "
-                    + "Graphics → OpenGL, then launch the program again."
-                : "WineMetalGL supports OpenGL up to 4.6 but needs a Wine 11 engine: choose one in "
-                    + "Configuration → Runtime, then WineMetalGL under Graphics → OpenGL.",
+                ? String(localized: """
+                    Use WineMetalGL, which supports OpenGL up to 4.6: choose it under the bottle's Graphics → OpenGL, \
+                    then launch the program again.
+                    """, bundle: .rumKit, comment: "What to do when a program fails to start")
+                : String(localized: """
+                    WineMetalGL supports OpenGL up to 4.6 but needs a Wine 11 engine: choose one in Configuration → \
+                    Runtime, then WineMetalGL under Graphics → OpenGL.
+                    """, bundle: .rumKit, comment: "What to do when a program fails to start"),
             logURL: logURL
         )
     }

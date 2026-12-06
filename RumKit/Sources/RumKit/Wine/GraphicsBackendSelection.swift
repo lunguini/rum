@@ -53,11 +53,13 @@ public enum GraphicsBackendSelectionResolver {
             return GraphicsBackendSelectionResolution(backend: backend, didFallback: false)
         }
 
+        let backendName = backend.displayName
         return GraphicsBackendSelectionResolution(
             backend: .wineD3D,
             didFallback: true,
             reason: availability.reason
-                ?? "The selected Wine engine does not support \(backend.displayName)."
+                ?? String(localized: "The selected Wine engine does not support \(backendName).", bundle: .rumKit,
+                    comment: "Why a renderer can't be used")
         )
     }
 }

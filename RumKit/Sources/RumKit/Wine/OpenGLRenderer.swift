@@ -40,9 +40,11 @@ public enum OpenGLRenderer: String, Codable, CaseIterable, Equatable, Sendable, 
     public var supportedOpenGLVersions: String {
         switch self {
         case .apple:
-            return "OpenGL up to 4.1 core, 2.1 compatibility"
+            return String(localized: "OpenGL up to 4.1 core, 2.1 compatibility", bundle: .rumKit,
+                comment: "Apple OpenGL renderer description")
         case .wineMetalGL:
-            return "OpenGL up to 4.6 core and compatibility, via Metal"
+            return String(localized: "OpenGL up to 4.6 core and compatibility, via Metal", bundle: .rumKit,
+                comment: "WineMetalGL renderer description")
         }
     }
 }

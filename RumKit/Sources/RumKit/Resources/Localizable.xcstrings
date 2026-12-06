@@ -1,0 +1,1002 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ %@ Log: %@" : {
+      "comment" : "A launch error, what to do, and the log file’s path",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@ Log: %3$@"
+          }
+        }
+      }
+    },
+    "%@ can only use it as the bottle's renderer." : {
+      "comment" : "Why a renderer can’t be used for one program: a Wine engine"
+    },
+    "%@ does not support %@ bottles. Use a 64-bit bottle or choose WineD3D/DXVK." : {
+      "comment" : "Error: a renderer and a bottle architecture such as “32-bit legacy”",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ does not support %2$@ bottles. Use a 64-bit bottle or choose WineD3D/DXVK."
+          }
+        }
+      }
+    },
+    "%@ has no %@ for this program." : {
+      "comment" : "Why a renderer can’t be used: a Wine engine and a renderer",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ has no %2$@ for this program."
+          }
+        }
+      }
+    },
+    "%@ is not a valid CrossOver app." : {
+      "comment" : "Error in Wine Manager"
+    },
+    "%@ is not a valid Game Porting Toolkit app." : {
+      "comment" : "Error in Wine Manager"
+    },
+    "%@ is not an x86_64 Wine that WineMetalGL can load into." : {
+      "comment" : "Why WineMetalGL can’t be used; the value is a Wine engine"
+    },
+    "%@ is unavailable: %@ %@" : {
+      "comment" : "Error: a renderer, why it can’t be used, and what to do",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is unavailable: %2$@ %3$@"
+          }
+        }
+      }
+    },
+    "32-bit" : {
+      "comment" : "A bottle or program architecture"
+    },
+    "32-bit legacy" : {
+      "comment" : "A bottle or program architecture"
+    },
+    "64-bit" : {
+      "comment" : "A bottle or program architecture"
+    },
+    "A program from another Wine engine is still running in this bottle. Use Stop Bottle in the bottle's toolbar, then try again." : {
+      "comment" : "What to do when a program fails to start"
+    },
+    "Allow Rum in System Settings → Privacy & Security → Files & Folders, or move the program out of Downloads, Desktop or Documents." : {
+      "comment" : "What to do when a program fails to start"
+    },
+    "Another program in “%@” is running with %@. Programs sharing a folder share its renderer files; quit it first." : {
+      "comment" : "Error; the values are a folder name and a renderer",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Another program in “%1$@” is running with %2$@. Programs sharing a folder share its renderer files; quit it first."
+          }
+        }
+      }
+    },
+    "Another program in “%@” is running with the bottle's renderer. Programs sharing a folder share its renderer files; quit it first." : {
+      "comment" : "Error; the value is a folder name"
+    },
+    "Bottle %@ is already running with %@; cannot start %@ concurrently." : {
+      "comment" : "Error: a bottle folder and two renderers",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bottle %1$@ is already running with %2$@; cannot start %3$@ concurrently."
+          }
+        }
+      }
+    },
+    "Could not create the AppleScript." : {
+      "comment" : "Error when opening a program in Terminal"
+    },
+    "Couldn't download %@: the server answered with HTTP %lld." : {
+      "comment" : "Download error: what was downloaded and an HTTP status code",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Couldn't download %1$@: the server answered with HTTP %2$lld."
+          }
+        }
+      }
+    },
+    "Create a 64-bit bottle for this Wine build, or install a Wine engine that supports win32 prefixes." : {
+      "comment" : "What to do when a program fails to start"
+    },
+    "Custom Wine" : {
+      "comment" : "A kind of Wine engine"
+    },
+    "DXVK is not installed." : {
+      "comment" : "Why a renderer can't be used"
+    },
+    "Direct3D 10/11 via Metal" : {
+      "comment" : "DXMT renderer description"
+    },
+    "Direct3D 11/12 via Metal" : {
+      "comment" : "D3DMetal renderer description"
+    },
+    "Direct3D 9/10/11 via Vulkan" : {
+      "comment" : "DXVK renderer description"
+    },
+    "External Wine engine %@ is not installed." : {
+      "comment" : "Error in Wine Manager"
+    },
+    "Install DXVK or choose WineD3D." : {
+      "comment" : "Advice when DXVK can’t be used"
+    },
+    "Installed" : {
+      "comment" : "Shown for WineMetalGL’s version when it is unknown"
+    },
+    "Kill the bottle and try again with WineD3D and enhanced sync disabled. If it keeps happening, try another Wine version." : {
+      "comment" : "What to do when a program fails to start"
+    },
+    "Needs a Wine 11 engine; %@ is Wine %lld. Choose a Wine 11 engine in Configuration → Runtime." : {
+      "comment" : "Why WineMetalGL can’t be used: a Wine engine and its version",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Needs a Wine 11 engine; %1$@ is Wine %2$lld. Choose a Wine 11 engine in Configuration → Runtime."
+          }
+        }
+      }
+    },
+    "No Wine engine is installed." : {
+      "comment" : "Why WineMetalGL can’t be used"
+    },
+    "No compatible DXMT payload was found in the selected Wine engine." : {
+      "comment" : "Why a renderer can't be used"
+    },
+    "No compatible runtime was found." : {
+      "comment" : "Why a renderer can't be used"
+    },
+    "No complete GPTK/D3DMetal payload was found in the selected Wine engine." : {
+      "comment" : "Why a renderer can't be used"
+    },
+    "No usable Wine engine is installed. Open Wine Manager to install one." : {
+      "comment" : "Error in Wine Manager"
+    },
+    "Only 64-bit prefixes are supported by this backend." : {
+      "comment" : "Why a renderer can't be used"
+    },
+    "Open Privacy Settings" : {
+      "comment" : "Button in a launch error"
+    },
+    "OpenGL up to 4.1 core, 2.1 compatibility" : {
+      "comment" : "Apple OpenGL renderer description"
+    },
+    "OpenGL up to 4.6 core and compatibility, via Metal" : {
+      "comment" : "WineMetalGL renderer description"
+    },
+    "Programs in the Windows folder can only use the bottle's renderer." : {
+      "comment" : "Why a renderer can't be used"
+    },
+    "Renderer file is missing: %@" : {
+      "comment" : "Error; the value is a file path"
+    },
+    "Renderer file was changed outside Rum and cannot be replaced safely: %@" : {
+      "comment" : "Error; the value is a file path"
+    },
+    "Renderer state is invalid and cannot be used safely: %@" : {
+      "comment" : "Error; the value is a file path"
+    },
+    "Rum didn't expect %@ and won't overwrite it. Move it away and try again." : {
+      "comment" : "Error; the value is a file path"
+    },
+    "Select a Wine engine with Metal support in Configuration → Runtime, or choose another renderer." : {
+      "comment" : "Advice when a Metal renderer can’t be used"
+    },
+    "Sikarugir support libraries could not be installed. Install the Sikarugir template or choose another engine." : {
+      "comment" : "Error in Wine Manager"
+    },
+    "The %@ download is damaged or was changed (expected SHA-256 %@, got %@)." : {
+      "comment" : "Download error: what was downloaded and two checksums",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The %1$@ download is damaged or was changed (expected SHA-256 %2$@, got %3$@)."
+          }
+        }
+      }
+    },
+    "The WineMetalGL download address is invalid." : {
+      "comment" : "Download error"
+    },
+    "The WineMetalGL download does not contain the Wine module." : {
+      "comment" : "Download error"
+    },
+    "The WineMetalGL download is damaged or was changed (expected SHA-256 %@, got %@)." : {
+      "comment" : "Download error: two checksums",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The WineMetalGL download is damaged or was changed (expected SHA-256 %1$@, got %2$@)."
+          }
+        }
+      }
+    },
+    "The bottle's settings are from an unsupported version (%@)." : {
+      "comment" : "Error; the value is a version number"
+    },
+    "The downloaded archive does not contain a usable %@ runtime." : {
+      "comment" : "Error in Wine Manager; the value is a runtime such as DXMT"
+    },
+    "The downloaded archive does not contain a usable Wine engine." : {
+      "comment" : "Error in Wine Manager"
+    },
+    "The selected Wine engine does not export DXMT's required macOS driver API." : {
+      "comment" : "Why a renderer can't be used"
+    },
+    "The selected Wine engine does not expose the required Metal integration." : {
+      "comment" : "Why a renderer can't be used"
+    },
+    "The selected Wine engine does not support %@." : {
+      "comment" : "Why a renderer can't be used"
+    },
+    "This Wine build does not support pure 32-bit bottles." : {
+      "comment" : "Error when a program fails to start"
+    },
+    "This bottle is still using another Wine engine." : {
+      "comment" : "Why a renderer can't be used"
+    },
+    "This program needs a newer OpenGL than Apple's OpenGL provides." : {
+      "comment" : "Error when a program fails to start"
+    },
+    "Use WineMetalGL and Relaunch" : {
+      "comment" : "Button in a launch error"
+    },
+    "Use WineMetalGL, which supports OpenGL up to 4.6: choose it under the bottle's Graphics → OpenGL, then launch the program again." : {
+      "comment" : "What to do when a program fails to start"
+    },
+    "Wine %@ is active and cannot be removed." : {
+      "comment" : "Error in Wine Manager"
+    },
+    "Wine %@ is not installed." : {
+      "comment" : "Error in Wine Manager"
+    },
+    "Wine engine %@ has no compatible D3DMetal payload." : {
+      "comment" : "Why a renderer can't be used"
+    },
+    "Wine engine %@ has no compatible DXMT payload." : {
+      "comment" : "Why a renderer can't be used"
+    },
+    "Wine engine %@ is not installed." : {
+      "comment" : "Error in Wine Manager"
+    },
+    "Wine engine %@: %@" : {
+      "comment" : "A Wine engine and why a renderer can’t be used with it",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wine engine %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "Wine failed to allocate virtual memory." : {
+      "comment" : "Error when a program fails to start"
+    },
+    "Wine failed while setting up virtual memory." : {
+      "comment" : "Error when a program fails to start"
+    },
+    "Wine is connected to an incompatible wineserver." : {
+      "comment" : "Error when a program fails to start"
+    },
+    "Wine's built-in Direct3D implementation" : {
+      "comment" : "WineD3D renderer description"
+    },
+    "WineMetalGL could not be installed: %@" : {
+      "comment" : "Error; the value says why"
+    },
+    "WineMetalGL is unavailable: %@ Choose Apple OpenGL in the bottle's Graphics settings, or install WineMetalGL." : {
+      "comment" : "Error: the value says why"
+    },
+    "WineMetalGL supports OpenGL up to 4.6 but needs a Wine 11 engine: choose one in Configuration → Runtime, then WineMetalGL under Graphics → OpenGL." : {
+      "comment" : "What to do when a program fails to start"
+    },
+    "alert.info" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشل في الفتح"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepodařilo se otevřít"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke åbne"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnen fehlgeschlagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to open"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo abrir"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaaminen epäonnistui"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échec de l'ouverture"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile aprire"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起動に失敗しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열기 실패"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Openen mislukt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można otworzyć"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falha ao abrir"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falha ao abrir"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu s-a putut deschide"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açılamadı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося відкрити"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể mở"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开失败"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟失敗"
+          }
+        }
+      }
+    },
+    "alert.message" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشل في فتح البرنامج!"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepodařilo se otevřít program!"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmet kunne ikke åbnes!"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnen des Programms fehlgeschlagen!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to open program!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Error al abrir el programa!"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohjelman käynnistäminen epäonnistui!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d'ouvrir le programme !"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile aprire il programma!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プログラムの起動に失敗しました！"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로그램을 여는 데 실패했습니다!"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan het programma niet openen!"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się otworzyć programu!"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falha ao abrir o programa!"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falha ao abrir o programa!"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programul nu a putut fi deschis!"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось запустить программу!"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Program açılamadı!"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося відкрити програму!"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể mở chương trình này!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开软件！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法開啟程式！"
+          }
+        }
+      }
+    },
+    "button.cancel" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušit"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuller"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peru"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuleren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anulează"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмена"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İptal"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huỷ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        }
+      }
+    },
+    "button.ok" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حسناً"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okay"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ok"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ОК"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamam"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гаразд"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确定"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確定"
+          }
+        }
+      }
+    },
+    "it isn't installed." : {
+      "comment" : "Ends “WineMetalGL is unavailable: …”"
+    },
+    "locale.auto" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تلقائي"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Automatic"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisk"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automaattinen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatico"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자동"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatyczne"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automat"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автоматический выбор"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otomatik"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автоматично"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự động"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動"
+          }
+        }
+      }
+    },
+    "macOS blocked Rum from reading “%@”." : {
+      "comment" : "Error when a program fails to start"
+    },
+    "macOS blocked Wine from reading the program's folder." : {
+      "comment" : "Error when a program fails to start"
+    }
+  },
+  "version" : "1.0"
+}

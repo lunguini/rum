@@ -54,9 +54,11 @@ extension Wine {
         case .dxmt:
             let capabilities = RumWineInstaller.graphicsCapabilities(for: engine)
             guard let root = capabilities.dxmtRootURL else {
+                let engineName = engine.displayName
                 throw GraphicsBackendError.unavailable(
                     backend,
-                    "Wine engine \(engine.displayName) has no compatible DXMT payload."
+                    String(localized: "Wine engine \(engineName) has no compatible DXMT payload.", bundle: .rumKit,
+                        comment: "Why a renderer can't be used")
                 )
             }
             try RendererStateStore.applyDXMT(
@@ -67,9 +69,11 @@ extension Wine {
         case .d3dmetal:
             let capabilities = RumWineInstaller.graphicsCapabilities(for: engine)
             guard let root = capabilities.d3dmetalRootURL else {
+                let engineName = engine.displayName
                 throw GraphicsBackendError.unavailable(
                     backend,
-                    "Wine engine \(engine.displayName) has no compatible D3DMetal payload."
+                    String(localized: "Wine engine \(engineName) has no compatible D3DMetal payload.", bundle: .rumKit,
+                        comment: "Why a renderer can't be used")
                 )
             }
             try RendererStateStore.applyD3DMetal(
@@ -111,7 +115,10 @@ extension Wine {
 
         if backend == .dxvk {
             guard RumWineInstaller.isDXVKInstalled(for: bottle.settings.architecture) else {
-                throw GraphicsBackendError.unavailable(backend, "DXVK is not installed.")
+                throw GraphicsBackendError.unavailable(
+                    backend, String(localized: "DXVK is not installed.", bundle: .rumKit,
+                        comment: "Why a renderer can't be used")
+                )
             }
             return
         }
@@ -122,10 +129,13 @@ extension Wine {
             dxvkInstalled: false
         )
         guard availability.isAvailable else {
-            let reason = availability.reason ?? "No compatible runtime was found."
+            let reason = availability.reason ?? String(localized: "No compatible runtime was found.", bundle: .rumKit,
+                comment: "Why a renderer can't be used")
+            let engineName = engine.displayName
             throw GraphicsBackendError.unavailable(
                 backend,
-                "Wine engine \(engine.displayName): \(reason)"
+                String(localized: "Wine engine \(engineName): \(reason)", bundle: .rumKit,
+                    comment: "A Wine engine and why a renderer can’t be used with it")
             )
         }
     }

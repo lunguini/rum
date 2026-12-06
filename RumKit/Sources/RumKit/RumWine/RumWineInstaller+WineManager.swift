@@ -118,26 +118,39 @@ public enum WineManagerError: Error, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .wineVersionNotInstalled(let version):
-            return "Wine \(version) is not installed."
+            return String(localized: "Wine \(version) is not installed.", bundle: .rumKit,
+                comment: "Error in Wine Manager")
         case .cannotRemoveActiveWineVersion(let version):
-            return "Wine \(version) is active and cannot be removed."
+            return String(localized: "Wine \(version) is active and cannot be removed.", bundle: .rumKit,
+                comment: "Error in Wine Manager")
         case .externalWineEngineNotInstalled(let id):
-            return "External Wine engine \(id) is not installed."
+            return String(localized: "External Wine engine \(id) is not installed.", bundle: .rumKit,
+                comment: "Error in Wine Manager")
         case .invalidCrossOverApp(let url):
-            return "\(url.path) is not a valid CrossOver app."
+            let path = url.path
+            return String(localized: "\(path) is not a valid CrossOver app.", bundle: .rumKit,
+                comment: "Error in Wine Manager")
         case .invalidGamePortingToolkitApp(let url):
-            return "\(url.path) is not a valid Game Porting Toolkit app."
+            let path = url.path
+            return String(localized: "\(path) is not a valid Game Porting Toolkit app.", bundle: .rumKit,
+                comment: "Error in Wine Manager")
         case .wineEngineNotInstalled(let id):
-            return "Wine engine \(id) is not installed."
+            return String(localized: "Wine engine \(id) is not installed.", bundle: .rumKit,
+                comment: "Error in Wine Manager")
         case .noWineEngineInstalled:
-            return "No usable Wine engine is installed. Open Wine Manager to install one."
+            return String(localized: "No usable Wine engine is installed. Open Wine Manager to install one.",
+                bundle: .rumKit, comment: "Error in Wine Manager")
         case .invalidWineArchive:
-            return "The downloaded archive does not contain a usable Wine engine."
+            return String(localized: "The downloaded archive does not contain a usable Wine engine.", bundle: .rumKit,
+                comment: "Error in Wine Manager")
         case .invalidGraphicsRuntimeArchive(let name):
-            return "The downloaded archive does not contain a usable \(name) runtime."
+            return String(localized: "The downloaded archive does not contain a usable \(name) runtime.",
+                bundle: .rumKit, comment: "Error in Wine Manager; the value is a runtime such as DXMT")
         case .sikarugirSupportNotInstalled:
-            return "Sikarugir support libraries could not be installed. "
-                + "Install the Sikarugir template or choose another engine."
+            return String(localized: """
+                Sikarugir support libraries could not be installed. Install the Sikarugir template or choose another \
+                engine.
+                """, bundle: .rumKit, comment: "Error in Wine Manager")
         }
     }
 }

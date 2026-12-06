@@ -52,7 +52,10 @@ enum OpenGLRuntimeStore {
         switch renderer {
         case .wineMetalGL:
             guard let moduleRoot else {
-                throw GraphicsBackendError.unavailableOpenGL("it isn't installed.")
+                throw GraphicsBackendError.unavailableOpenGL(
+                    String(localized: "it isn't installed.", bundle: .rumKit,
+                        comment: "Ends “WineMetalGL is unavailable: …”")
+                )
             }
             try install(bottle: bottle, moduleRoot: moduleRoot, version: version, engine: engine)
         case .apple:

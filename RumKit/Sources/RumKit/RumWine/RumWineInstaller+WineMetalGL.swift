@@ -50,12 +50,15 @@ public enum WineMetalGLError: Error, LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .checksumMismatch(let expected, let actual):
-            return "The WineMetalGL download is damaged or was changed "
-                + "(expected SHA-256 \(expected), got \(actual))."
+            return String(localized: """
+                The WineMetalGL download is damaged or was changed (expected SHA-256 \(expected), got \(actual)).
+                """, bundle: .rumKit, comment: "Download error: two checksums")
         case .invalidArchive:
-            return "The WineMetalGL download does not contain the Wine module."
+            return String(localized: "The WineMetalGL download does not contain the Wine module.", bundle: .rumKit,
+                comment: "Download error")
         case .invalidDownloadURL:
-            return "The WineMetalGL download address is invalid."
+            return String(localized: "The WineMetalGL download address is invalid.", bundle: .rumKit,
+                comment: "Download error")
         }
     }
 }
@@ -96,7 +99,8 @@ extension RumWineInstaller {
         let metadataURL = wineMetalGLFolder(in: libraryFolder).appending(path: wineMetalGLMetadataFileName)
         guard let data = try? Data(contentsOf: metadataURL),
               let metadata = try? JSONDecoder().decode(InstalledWineMetalGLMetadata.self, from: data) else {
-            return "Installed"
+            return String(localized: "Installed", bundle: .rumKit,
+                comment: "Shown for WineMetalGL’s version when it is unknown")
         }
         return metadata.version
     }
@@ -208,22 +212,28 @@ extension RumWineInstaller {
         case .wineMetalGL:
             guard let engine else {
                 return OpenGLRendererAvailability(
-                    renderer: renderer, isAvailable: false, reason: "No Wine engine is installed."
+                    renderer: renderer, isAvailable: false,
+                    reason: String(localized: "No Wine engine is installed.", bundle: .rumKit,
+                        comment: "Why WineMetalGL can’t be used")
                 )
             }
+            let engineName = engine.displayName
             guard let major = wineMajorVersion(of: engine) else {
                 return OpenGLRendererAvailability(
                     renderer: renderer,
                     isAvailable: false,
-                    reason: "\(engine.displayName) is not an x86_64 Wine that WineMetalGL can load into."
+                    reason: String(localized: "\(engineName) is not an x86_64 Wine that WineMetalGL can load into.",
+                        bundle: .rumKit, comment: "Why WineMetalGL can’t be used; the value is a Wine engine")
                 )
             }
             guard major >= wineMetalGLMinimumWineMajorVersion else {
                 return OpenGLRendererAvailability(
                     renderer: renderer,
                     isAvailable: false,
-                    reason: "Needs a Wine 11 engine; \(engine.displayName) is Wine \(major). "
-                        + "Choose a Wine 11 engine in Configuration → Runtime."
+                    reason: String(localized: """
+                        Needs a Wine 11 engine; \(engineName) is Wine \(major). Choose a Wine 11 engine in \
+                        Configuration → Runtime.
+                        """, bundle: .rumKit, comment: "Why WineMetalGL can’t be used: a Wine engine and its version")
                 )
             }
             return OpenGLRendererAvailability(renderer: renderer, isAvailable: true)

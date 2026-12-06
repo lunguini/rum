@@ -55,13 +55,16 @@ public enum GraphicsBackend: String, Codable, CaseIterable, Equatable, Sendable 
     public var supportedDirectXVersions: String {
         switch self {
         case .wineD3D:
-            return "Wine's built-in Direct3D implementation"
+            return String(localized: "Wine's built-in Direct3D implementation", bundle: .rumKit,
+                comment: "WineD3D renderer description")
         case .dxvk:
-            return "Direct3D 9/10/11 via Vulkan"
+            return String(localized: "Direct3D 9/10/11 via Vulkan", bundle: .rumKit,
+                comment: "DXVK renderer description")
         case .dxmt:
-            return "Direct3D 10/11 via Metal"
+            return String(localized: "Direct3D 10/11 via Metal", bundle: .rumKit, comment: "DXMT renderer description")
         case .d3dmetal:
-            return "Direct3D 11/12 via Metal"
+            return String(localized: "Direct3D 11/12 via Metal", bundle: .rumKit,
+                comment: "D3DMetal renderer description")
         }
     }
 
@@ -89,16 +92,27 @@ public enum GraphicsBackendError: Error, LocalizedError, Equatable, Sendable {
     public var errorDescription: String? {
         switch self {
         case .unavailable(let backend, let reason):
-            return "\(backend.displayName) is unavailable: \(reason) \(recoveryAdvice)"
+            let name = backend.displayName
+            return String(localized: "\(name) is unavailable: \(reason) \(recoveryAdvice)", bundle: .rumKit,
+                comment: "Error: a renderer, why it can’t be used, and what to do")
         case .unsupportedArchitecture(let backend, let architecture):
-            return "\(backend.displayName) does not support \(architecture.pretty()) bottles. "
-                + "Use a 64-bit bottle or choose WineD3D/DXVK."
+            let name = backend.displayName
+            let bottleKind = architecture.pretty()
+            return String(localized: """
+                \(name) does not support \(bottleKind) bottles. Use a 64-bit bottle or choose WineD3D/DXVK.
+                """, bundle: .rumKit, comment: "Error: a renderer and a bottle architecture such as “32-bit legacy”")
         case .conflictingBackend(let bottlePath, let active, let requested):
-            return "Bottle \(bottlePath) is already running with \(active.displayName); "
-                + "cannot start \(requested.displayName) concurrently."
+            let activeName = active.displayName
+            let requestedName = requested.displayName
+            return String(localized: """
+                Bottle \(bottlePath) is already running with \(activeName); cannot start \(requestedName) \
+                concurrently.
+                """, bundle: .rumKit, comment: "Error: a bottle folder and two renderers")
         case .unavailableOpenGL(let reason):
-            return "WineMetalGL is unavailable: \(reason) "
-                + "Choose Apple OpenGL in the bottle's Graphics settings, or install WineMetalGL."
+            return String(localized: """
+                WineMetalGL is unavailable: \(reason) Choose Apple OpenGL in the bottle's Graphics settings, or \
+                install WineMetalGL.
+                """, bundle: .rumKit, comment: "Error: the value says why")
         }
     }
 
@@ -109,10 +123,12 @@ public enum GraphicsBackendError: Error, LocalizedError, Equatable, Sendable {
             case .wineD3D:
                 return ""
             case .dxvk:
-                return "Install DXVK or choose WineD3D."
+                return String(localized: "Install DXVK or choose WineD3D.", bundle: .rumKit,
+                    comment: "Advice when DXVK can’t be used")
             case .dxmt, .d3dmetal:
-                return "Select a Wine engine with Metal support in Configuration → Runtime, "
-                    + "or choose another renderer."
+                return String(localized: """
+                    Select a Wine engine with Metal support in Configuration → Runtime, or choose another renderer.
+                    """, bundle: .rumKit, comment: "Advice when a Metal renderer can’t be used")
             }
         case .unsupportedArchitecture, .conflictingBackend, .unavailableOpenGL:
             return ""
@@ -171,6 +187,7 @@ public struct WineGraphicsCapabilities: Equatable, Sendable {
         self.d3dmetalRootURL = d3dmetalRootURL
     }
 
+    // swiftlint:disable:next function_body_length
     public func availability(
         for backend: GraphicsBackend,
         architecture: BottleArchitecture,
@@ -180,7 +197,8 @@ public struct WineGraphicsCapabilities: Equatable, Sendable {
             return GraphicsBackendAvailability(
                 backend: backend,
                 isAvailable: false,
-                reason: "Only 64-bit prefixes are supported by this backend."
+                reason: String(localized: "Only 64-bit prefixes are supported by this backend.", bundle: .rumKit,
+                    comment: "Why a renderer can't be used")
             )
         }
 
@@ -191,27 +209,34 @@ public struct WineGraphicsCapabilities: Equatable, Sendable {
             return GraphicsBackendAvailability(
                 backend: backend,
                 isAvailable: dxvkInstalled,
-                reason: dxvkInstalled ? nil : "DXVK is not installed."
+                reason: dxvkInstalled ? nil : String(localized: "DXVK is not installed.", bundle: .rumKit,
+                    comment: "Why a renderer can't be used")
             )
         case .dxmt:
             if !macDriverExportsRequiredAPI {
                 return GraphicsBackendAvailability(
                     backend: backend,
                     isAvailable: false,
-                    reason: "The selected Wine engine does not export DXMT's required macOS driver API."
+                    reason: String(localized: """
+                        The selected Wine engine does not export DXMT's required macOS driver API.
+                        """, bundle: .rumKit, comment: "Why a renderer can't be used")
                 )
             }
             return GraphicsBackendAvailability(
                 backend: backend,
                 isAvailable: supportsDXMT,
-                reason: supportsDXMT ? nil : "No compatible DXMT payload was found in the selected Wine engine."
+                reason: supportsDXMT ? nil : String(localized: """
+                    No compatible DXMT payload was found in the selected Wine engine.
+                    """, bundle: .rumKit, comment: "Why a renderer can't be used")
             )
         case .d3dmetal:
             if !macDriverExportsRequiredAPI {
                 return GraphicsBackendAvailability(
                     backend: backend,
                     isAvailable: false,
-                    reason: "The selected Wine engine does not expose the required Metal integration."
+                    reason: String(localized: """
+                        The selected Wine engine does not expose the required Metal integration.
+                        """, bundle: .rumKit, comment: "Why a renderer can't be used")
                 )
             }
             return GraphicsBackendAvailability(
@@ -219,7 +244,8 @@ public struct WineGraphicsCapabilities: Equatable, Sendable {
                 isAvailable: supportsD3DMetal,
                 reason: supportsD3DMetal
                     ? nil
-                    : "No complete GPTK/D3DMetal payload was found in the selected Wine engine."
+                    : String(localized: "No complete GPTK/D3DMetal payload was found in the selected Wine engine.",
+                        bundle: .rumKit, comment: "Why a renderer can't be used")
             )
         }
     }

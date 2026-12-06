@@ -37,7 +37,8 @@ public enum AppleScript {
     @MainActor @discardableResult
     public static func run(_ source: String) -> String? {
         guard let script = NSAppleScript(source: source) else {
-            return "Could not create the AppleScript."
+            return String(localized: "Could not create the AppleScript.", bundle: .rumKit,
+                comment: "Error when opening a program in Terminal")
         }
         var error: NSDictionary?
         script.executeAndReturnError(&error)

@@ -37,7 +37,7 @@ public enum Locales: String, Codable, CaseIterable {
     public func pretty() -> String {
         switch self {
         case .auto:
-            return String(localized: "locale.auto")
+            return String(localized: "locale.auto", bundle: .rumKit)
         case .german:
             return "Deutsch"
         case .english:

@@ -38,7 +38,7 @@ public enum WineEngineKind: String, Codable, CaseIterable, Equatable, Sendable {
         case .gamePortingToolkit:
             return "Game Porting Toolkit"
         case .custom:
-            return "Custom Wine"
+            return String(localized: "Custom Wine", bundle: .rumKit, comment: "A kind of Wine engine")
         }
     }
 

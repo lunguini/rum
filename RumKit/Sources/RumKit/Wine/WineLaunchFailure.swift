@@ -47,59 +47,75 @@ public struct WineLaunchFailure: Error, Equatable, LocalizedError {
 
     public var errorDescription: String? {
         if let logURL {
-            return "\(message) \(recoveryAdvice) Log: \(logURL.path(percentEncoded: false))"
+            let logPath = logURL.path(percentEncoded: false)
+            return String(localized: "\(message) \(recoveryAdvice) Log: \(logPath)", bundle: .rumKit,
+                comment: "A launch error, what to do, and the log file’s path")
         }
         return "\(message) \(recoveryAdvice)"
     }
 
-    private static let virtualMemoryRecoveryAdvice =
-        "Kill the bottle and try again with WineD3D and enhanced sync disabled. "
-        + "If it keeps happening, try another Wine version."
+    private static let virtualMemoryRecoveryAdvice = String(localized: """
+        Kill the bottle and try again with WineD3D and enhanced sync disabled. If it keeps happening, try another Wine \
+        version.
+        """, bundle: .rumKit, comment: "What to do when a program fails to start")
+
+    private static let folderAccessRecoveryAdvice = String(localized: """
+        Allow Rum in System Settings → Privacy & Security → Files & Folders, or move the program out of Downloads, \
+        Desktop or Documents.
+        """, bundle: .rumKit, comment: "What to do when a program fails to start")
 
     public static func folderAccessDenied(folder: URL, logURL: URL? = nil) -> WineLaunchFailure {
-        WineLaunchFailure(
+        let folderName = folder.lastPathComponent
+        return WineLaunchFailure(
             reason: .folderAccessDenied,
-            message: "macOS blocked Rum from reading “\(folder.lastPathComponent)”.",
-            recoveryAdvice: "Allow Rum in System Settings → Privacy & Security → Files & Folders, "
-                + "or move the program out of Downloads, Desktop or Documents.",
+            message: String(localized: "macOS blocked Rum from reading “\(folderName)”.", bundle: .rumKit,
+                comment: "Error when a program fails to start"),
+            recoveryAdvice: folderAccessRecoveryAdvice,
             logURL: logURL
         )
     }
 
+    // swiftlint:disable:next function_body_length
     public static func detect(in output: String, logURL: URL? = nil) -> WineLaunchFailure? {
         // c0000022 is STATUS_ACCESS_DENIED: the loader couldn't read a DLL next to the program.
         if output.contains("could not open working directory")
             || (output.contains("err:module:import_dll") && output.contains("(error c0000022)")) {
             return WineLaunchFailure(
                 reason: .folderAccessDenied,
-                message: "macOS blocked Wine from reading the program's folder.",
-                recoveryAdvice: "Allow Rum in System Settings → Privacy & Security → Files & Folders, "
-                    + "or move the program out of Downloads, Desktop or Documents.",
+                message: String(localized: "macOS blocked Wine from reading the program's folder.", bundle: .rumKit,
+                    comment: "Error when a program fails to start"),
+                recoveryAdvice: folderAccessRecoveryAdvice,
                 logURL: logURL
             )
         }
         if output.contains("WINEARCH is set to 'win32' but this is not supported in wow64 mode") {
             return WineLaunchFailure(
                 reason: .unsupportedArchitecture,
-                message: "This Wine build does not support pure 32-bit bottles.",
-                recoveryAdvice: "Create a 64-bit bottle for this Wine build, "
-                    + "or install a Wine engine that supports win32 prefixes.",
+                message: String(localized: "This Wine build does not support pure 32-bit bottles.", bundle: .rumKit,
+                    comment: "Error when a program fails to start"),
+                recoveryAdvice: String(localized: """
+                    Create a 64-bit bottle for this Wine build, or install a Wine engine that supports win32 prefixes.
+                    """, bundle: .rumKit, comment: "What to do when a program fails to start"),
                 logURL: logURL
             )
         }
         if output.contains("wine client error") && output.contains("version mismatch") {
             return WineLaunchFailure(
                 reason: .wineServerVersionMismatch,
-                message: "Wine is connected to an incompatible wineserver.",
-                recoveryAdvice: "A program from another Wine engine is still running in this bottle. "
-                    + "Use Stop Bottle in the bottle's toolbar, then try again.",
+                message: String(localized: "Wine is connected to an incompatible wineserver.", bundle: .rumKit,
+                    comment: "Error when a program fails to start"),
+                recoveryAdvice: String(localized: """
+                    A program from another Wine engine is still running in this bottle. Use Stop Bottle in the \
+                    bottle's toolbar, then try again.
+                    """, bundle: .rumKit, comment: "What to do when a program fails to start"),
                 logURL: logURL
             )
         }
         if containsBlockingMappingFailure(output) {
             return WineLaunchFailure(
                 reason: .virtualMemoryAllocation,
-                message: "Wine failed to allocate virtual memory.",
+                message: String(localized: "Wine failed to allocate virtual memory.", bundle: .rumKit,
+                    comment: "Error when a program fails to start"),
                 recoveryAdvice: virtualMemoryRecoveryAdvice,
                 logURL: logURL
             )
@@ -107,7 +123,8 @@ public struct WineLaunchFailure: Error, Equatable, LocalizedError {
         if output.contains("err:virtual:virtual_setup_exception nested exception on signal stack") {
             return WineLaunchFailure(
                 reason: .virtualMemoryAllocation,
-                message: "Wine failed while setting up virtual memory.",
+                message: String(localized: "Wine failed while setting up virtual memory.", bundle: .rumKit,
+                    comment: "Error when a program fails to start"),
                 recoveryAdvice: virtualMemoryRecoveryAdvice,
                 logURL: logURL
             )

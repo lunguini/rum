@@ -61,8 +61,11 @@ public enum ProgramRenderer {
             return .programFolder(source: Wine.dxvkFolder.appending(path: is64Bit ? "x64" : "x32"))
         case .dxmt, .d3dmetal:
             guard let folder = rendererFolder(for: backend, engine: engine, is64Bit: is64Bit) else {
+                let engineName = engine.displayName
+                let backendName = backend.displayName
                 throw GraphicsBackendError.unavailable(
-                    backend, "\(engine.displayName) has no \(backend.displayName) for this program."
+                    backend, String(localized: "\(engineName) has no \(backendName) for this program.", bundle: .rumKit,
+                        comment: "Why a renderer can’t be used: a Wine engine and a renderer")
                 )
             }
             guard RumWineInstaller.isWineBuiltinDLL(folder.appending(path: "d3d11.dll")) else {
@@ -71,8 +74,10 @@ public enum ProgramRenderer {
             // A Wine-builtin build can't be loaded from the program's folder: Wine would pick its
             // own copy of the DLL instead. Engines with the loader overlay load it in place.
             guard supportsLoaderOverlay(engine) else {
+                let engineName = engine.displayName
                 throw GraphicsBackendError.unavailable(
-                    backend, "\(engine.displayName) can only use it as the bottle's renderer."
+                    backend, String(localized: "\(engineName) can only use it as the bottle's renderer.",
+                        bundle: .rumKit, comment: "Why a renderer can’t be used for one program: a Wine engine")
                 )
             }
             return .environment
@@ -150,7 +155,8 @@ extension Wine {
             .standardizedFileURL.path(percentEncoded: false)
         if programURL.standardizedFileURL.path(percentEncoded: false).hasPrefix(windowsFolder + "/") {
             throw GraphicsBackendError.unavailable(
-                backend, "Programs in the Windows folder can only use the bottle's renderer."
+                backend, String(localized: "Programs in the Windows folder can only use the bottle's renderer.",
+                    bundle: .rumKit, comment: "Why a renderer can't be used")
             )
         }
         return try ProgramRenderer.placement(

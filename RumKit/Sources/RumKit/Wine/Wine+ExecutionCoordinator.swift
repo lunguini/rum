@@ -37,7 +37,10 @@ actor RendererExecutionCoordinator {
                 throw GraphicsBackendError.conflictingBackend(bottlePath, active.backend, backend)
             }
             guard active.engineID == engineID else {
-                throw GraphicsBackendError.unavailable(backend, "This bottle is still using another Wine engine.")
+                throw GraphicsBackendError.unavailable(
+                    backend, String(localized: "This bottle is still using another Wine engine.", bundle: .rumKit,
+                        comment: "Why a renderer can't be used")
+                )
             }
             if active.preparing {
                 await withCheckedContinuation { waiters[bottlePath, default: []].append($0) }

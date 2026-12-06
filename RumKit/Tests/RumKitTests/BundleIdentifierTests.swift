@@ -64,4 +64,13 @@ final class BundleIdentifierTests: XCTestCase {
             "com.apple.dt.xctest.tool"
         )
     }
+
+    func testRumKitResourcesAreFound() {
+        // Falling back to the main bundle would silently drop every translation.
+        XCTAssertEqual(Bundle.rumKit.bundleURL.lastPathComponent, "RumKit_RumKit.bundle")
+        XCTAssertNotNil(Bundle.rumKit.url(forResource: "Localizable", withExtension: "strings")
+            ?? Bundle.rumKit.url(forResource: "Localizable", withExtension: "xcstrings")
+            ?? Bundle.rumKit.urls(forResourcesWithExtension: "strings", subdirectory: nil)?.first
+            ?? Bundle.rumKit.urls(forResourcesWithExtension: "lproj", subdirectory: nil)?.first)
+    }
 }

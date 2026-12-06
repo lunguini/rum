@@ -26,11 +26,14 @@ public enum RendererStateError: Error, LocalizedError, Equatable, Sendable {
     public var errorDescription: String? {
         switch self {
         case .missingReplacementFile(let path):
-            return "Renderer file is missing: \(path)"
+            return String(localized: "Renderer file is missing: \(path)", bundle: .rumKit,
+                comment: "Error; the value is a file path")
         case .userModifiedFile(let path):
-            return "Renderer file was changed outside Rum and cannot be replaced safely: \(path)"
+            return String(localized: "Renderer file was changed outside Rum and cannot be replaced safely: \(path)",
+                bundle: .rumKit, comment: "Error; the value is a file path")
         case .invalidManifest(let path):
-            return "Renderer state is invalid and cannot be used safely: \(path)"
+            return String(localized: "Renderer state is invalid and cannot be used safely: \(path)", bundle: .rumKit,
+                comment: "Error; the value is a file path")
         }
     }
 }

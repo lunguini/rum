@@ -69,3 +69,28 @@ public extension Bundle {
         return legacyRumIdentifier + identifier.dropFirst(currentRumIdentifier.count)
     }
 }
+
+public extension Bundle {
+    /// RumKit's resource bundle, which holds its translations. SwiftPM's generated `Bundle.module`
+    /// stops the program when it can't find the bundle, which could happen to the `rum` CLI run
+    /// through its `/usr/local/bin` symlink. This looks in the same places plus next to the real
+    /// executable, and otherwise uses the main bundle, where lookups return the English text.
+    static let rumKit: Bundle = {
+        let name = "RumKit_RumKit.bundle"
+        let executable = URL(fileURLWithPath: CommandLine.arguments.first ?? "").resolvingSymlinksInPath()
+        let marker = Bundle(for: RumKitBundleMarker.self)
+        let directories: [URL?] = [
+            Bundle.main.resourceURL,
+            Bundle.main.bundleURL,
+            marker.resourceURL,
+            marker.bundleURL.deletingLastPathComponent(),
+            executable.deletingLastPathComponent()
+        ]
+        for case let directory? in directories {
+            if let bundle = Bundle(url: directory.appending(path: name)) { return bundle }
+        }
+        return .main
+    }()
+}
+
+private final class RumKitBundleMarker {}

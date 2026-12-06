@@ -21,6 +21,7 @@ import PackageDescription
 
 let package = Package(
     name: "RumKit",
+    defaultLocalization: "en",
     platforms: [
         .macOS("15.0")
     ],
@@ -36,7 +37,8 @@ let package = Package(
     targets: [
         .target(
             name: "RumKit",
-            dependencies: ["SemanticVersion"]
+            dependencies: ["SemanticVersion"],
+            resources: [.process("Resources/Localizable.xcstrings")]
         ),
         .testTarget(
             name: "RumKitTests",

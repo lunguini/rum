@@ -95,16 +95,16 @@ extension Program {
         message: String, action: RunErrorAction = .none, relaunch: (() -> Void)? = nil
     ) {
         let alert = NSAlert()
-        alert.messageText = String(localized: "alert.message")
-        alert.informativeText = String(localized: "alert.info")
+        alert.messageText = String(localized: "alert.message", bundle: .rumKit)
+        alert.informativeText = String(localized: "alert.info", bundle: .rumKit)
         + " \(self.url.lastPathComponent): "
         + message
         alert.alertStyle = .critical
         if let title = action.buttonTitle {
             alert.addButton(withTitle: title)
-            alert.addButton(withTitle: String(localized: "button.cancel"))
+            alert.addButton(withTitle: String(localized: "button.cancel", bundle: .rumKit))
         } else {
-            alert.addButton(withTitle: String(localized: "button.ok"))
+            alert.addButton(withTitle: String(localized: "button.ok", bundle: .rumKit))
         }
         let handle: (NSApplication.ModalResponse) -> Void = { response in
             guard response == .alertFirstButtonReturn else { return }
@@ -145,8 +145,10 @@ enum RunErrorAction {
     var buttonTitle: String? {
         switch self {
         case .none: return nil
-        case .privacySettings: return "Open Privacy Settings"
-        case .useWineMetalGL: return "Use WineMetalGL and Relaunch"
+        case .privacySettings: return String(localized: "Open Privacy Settings", bundle: .rumKit,
+            comment: "Button in a launch error")
+        case .useWineMetalGL: return String(localized: "Use WineMetalGL and Relaunch", bundle: .rumKit,
+            comment: "Button in a launch error")
         }
     }
 }
@@ -163,7 +165,9 @@ extension Program {
                 self.bottle.settings.openGLRenderer = .wineMetalGL
                 relaunch()
             } catch {
-                self.showRunError(message: "WineMetalGL could not be installed: \(error.localizedDescription)")
+                let reason = error.localizedDescription
+                self.showRunError(message: String(localized: "WineMetalGL could not be installed: \(reason)",
+                    bundle: .rumKit, comment: "Error; the value says why"))
             }
         }
     }
