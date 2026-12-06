@@ -146,7 +146,10 @@ public class Wine {
                     try? WinePrefixStateStore.recordInitialization(for: bottle, engine: engine)
                 }
             },
-            prepare: { try prepareGraphicsBackend(bottleBackend, for: bottle, engine: engine) }
+            prepare: {
+                try prepareGraphicsBackend(bottleBackend, for: bottle, engine: engine)
+                try prepareOpenGLRenderer(for: bottle, engine: engine)
+            }
         )
         let folder = url.deletingLastPathComponent()
         try await acquireProgramFolder(folder, placement: placement, backend: backend,
@@ -162,7 +165,7 @@ public class Wine {
             ))
 
             if let failure = WineLaunchFailure.failureToReport(
-                detectedFailure: result.failure,
+                detectedFailure: openGLFailure(result.failure, bottle: bottle, engine: engine),
                 terminationStatus: result.terminationStatus,
                 runtime: result.runtime,
                 logURL: logFile.url
@@ -337,7 +340,9 @@ public class Wine {
     ) -> [String: String] {
         var result: [String: String] = [
             "WINEPREFIX": bottle.url.path,
-            "WINEDEBUG": "fixme-all",
+            // `+msgbox` logs the text of the program's error dialogs, which is often the only
+            // place it says why it failed (an OpenGL version it couldn't get, for example).
+            "WINEDEBUG": "fixme-all,+msgbox",
             "GST_DEBUG": "1"
         ]
         var settings = bottle.settings
@@ -353,8 +358,8 @@ public class Wine {
             ),
             uniquingKeysWith: { _, newValue in newValue }
         )
-        guard !environment.isEmpty else { return result }
         result.merge(environment, uniquingKeysWith: { $1 })
+        applyOpenGLEnvironment(to: &result, settings: settings, engine: resolvedEngine)
         return result
     }
 

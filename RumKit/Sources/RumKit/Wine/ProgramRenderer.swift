@@ -172,6 +172,8 @@ extension Wine {
         }
         // The program's own variables still win, as for any launch.
         result.merge(environment, uniquingKeysWith: { $1 })
+        // The Direct3D overrides above replace the variable, so OpenGL's goes back on last.
+        applyOpenGLEnvironment(to: &result, settings: bottle.settings, engine: engine)
         return result
     }
 

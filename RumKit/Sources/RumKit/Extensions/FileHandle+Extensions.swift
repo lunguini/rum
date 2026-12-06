@@ -90,6 +90,7 @@ extension FileHandle {
         header += "Windows Version: \(bottle.settings.windowsVersion)\n"
         header += "Architecture: \(bottle.settings.architecture.rawValue)\n"
         header += "Graphics Backend: \(graphicsBackend.rawValue)\n"
+        header += openGLInfo(for: bottle)
         header += "Enhanced Sync: \(bottle.settings.enhancedSync)\n\n"
 
         header += "Metal HUD: \(bottle.settings.metalHud)\n"
@@ -103,5 +104,25 @@ extension FileHandle {
         }
 
         write(line: header)
+    }
+}
+
+extension FileHandle {
+    /// Says which OpenGL a launch gets, and why when it isn't the one the bottle asks for.
+    func openGLInfo(for bottle: Bottle) -> String {
+        let requested = bottle.settings.openGLRenderer
+        let engine = try? RumWineInstaller.wineEngine(for: bottle.settings.wineEngineID)
+        let effective = Wine.effectiveOpenGLRenderer(for: bottle.settings, engine: engine)
+        var line = "OpenGL Renderer: \(effective.displayName)"
+        if effective == .wineMetalGL, let version = RumWineInstaller.installedWineMetalGLVersion() {
+            line += " \(version)"
+        }
+        if effective != requested {
+            let reason = RumWineInstaller.isWineMetalGLInstalled()
+                ? RumWineInstaller.openGLRendererAvailability(requested, engine: engine).reason ?? "unavailable"
+                : "WineMetalGL is not installed"
+            line += " (bottle asks for \(requested.displayName): \(reason))"
+        }
+        return line + "\n"
     }
 }

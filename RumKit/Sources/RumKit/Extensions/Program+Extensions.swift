@@ -56,9 +56,9 @@ extension Program {
                 )
             } catch {
                 let errorMessage = error.localizedDescription
-                let needsFolderAccess = (error as? WineLaunchFailure)?.reason == .folderAccessDenied
+                let action = RunErrorAction(for: error)
                 DispatchQueue.main.async {
-                    self.showRunError(message: errorMessage, offerPrivacySettings: needsFolderAccess)
+                    self.showRunError(message: errorMessage, action: action)
                 }
             }
             DispatchQueue.main.async { self.bottle.programDidExit(programURL) }
@@ -96,29 +96,78 @@ extension Program {
         }
     }
 
-    @MainActor private func showRunError(message: String, offerPrivacySettings: Bool = false) {
+    @MainActor private func showRunError(message: String, action: RunErrorAction = .none) {
         let alert = NSAlert()
         alert.messageText = String(localized: "alert.message")
         alert.informativeText = String(localized: "alert.info")
         + " \(self.url.lastPathComponent): "
         + message
         alert.alertStyle = .critical
-        if offerPrivacySettings {
-            alert.addButton(withTitle: "Open Privacy Settings")
+        if let title = action.buttonTitle {
+            alert.addButton(withTitle: title)
             alert.addButton(withTitle: String(localized: "button.cancel"))
         } else {
             alert.addButton(withTitle: String(localized: "button.ok"))
         }
         let handle: (NSApplication.ModalResponse) -> Void = { response in
-            if offerPrivacySettings && response == .alertFirstButtonReturn,
-               let url = FolderAccess.privacySettingsURL {
-                NSWorkspace.shared.open(url)
+            guard response == .alertFirstButtonReturn else { return }
+            switch action {
+            case .privacySettings:
+                if let url = FolderAccess.privacySettingsURL { NSWorkspace.shared.open(url) }
+            case .useWineMetalGL:
+                self.switchToWineMetalGLAndRelaunch()
+            case .none:
+                break
             }
         }
         if let window = NSApp.keyWindow {
             alert.beginSheetModal(for: window, completionHandler: handle)
         } else {
             handle(alert.runModal())
+        }
+    }
+}
+
+/// The extra button a launch error offers, if any.
+enum RunErrorAction {
+    case none
+    case privacySettings
+    case useWineMetalGL
+
+    init(for error: Error) {
+        switch (error as? WineLaunchFailure)?.reason {
+        case .folderAccessDenied:
+            self = .privacySettings
+        case .openGLVersionUnsupported(canUseWineMetalGL: true):
+            self = .useWineMetalGL
+        default:
+            self = .none
+        }
+    }
+
+    var buttonTitle: String? {
+        switch self {
+        case .none: return nil
+        case .privacySettings: return "Open Privacy Settings"
+        case .useWineMetalGL: return "Use WineMetalGL and Relaunch"
+        }
+    }
+}
+
+extension Program {
+    /// Switch the bottle to WineMetalGL, installing it first when needed, and start the program
+    /// again.
+    @MainActor func switchToWineMetalGLAndRelaunch() {
+        bottle.settings.openGLRenderer = .wineMetalGL
+        Task { @MainActor in
+            do {
+                if !RumWineInstaller.isWineMetalGLInstalled() {
+                    try await RumWineInstaller.downloadAndInstallWineMetalGL()
+                }
+                self.runInWine()
+            } catch {
+                self.showRunError(message: "WineMetalGL could not be installed: \(error.localizedDescription)")
+            }
         }
     }
 }

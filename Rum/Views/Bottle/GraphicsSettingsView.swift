@@ -93,6 +93,8 @@ struct GraphicsSettingsView: View {
                     Text("config.dxvkFrameRate.info")
                 }
             }
+
+            OpenGLRendererRows(bottle: bottle)
         }
         .onAppear(perform: loadAvailability)
         .onChange(of: bottle.settings.wineEngineID) { _, _ in
@@ -137,5 +139,119 @@ struct GraphicsSettingsView: View {
         bottle.settings.graphicsBackend = resolution.backend
         let reason = resolution.reason ?? "The selected engine is incompatible with the previous renderer."
         rendererFallbackMessage = "Renderer changed to WineD3D: \(reason)"
+    }
+}
+
+/// The bottle's OpenGL choice. Picking WineMetalGL installs it when it's missing, so a game that
+/// needs OpenGL 3.3 or newer takes one click.
+struct OpenGLRendererRows: View {
+    @ObservedObject var bottle: Bottle
+    @State private var availability = OpenGLRendererAvailability(renderer: .wineMetalGL, isAvailable: true)
+    @State private var installedVersion: String?
+    @State private var installing = false
+    @State private var errorMessage: String?
+
+    var body: some View {
+        Picker("OpenGL", selection: selection) {
+            ForEach(selectableRenderers) { renderer in
+                Text(renderer.displayName).tag(renderer)
+            }
+        }
+        .onAppear(perform: refresh)
+        .onChange(of: bottle.settings.wineEngineID) { _, _ in refresh() }
+        .alert("Could not install WineMetalGL", isPresented: Binding(
+            get: { errorMessage != nil },
+            set: { if !$0 { errorMessage = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(errorMessage ?? "")
+        }
+        Text(bottle.settings.openGLRenderer.supportedOpenGLVersions)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+
+        if bottle.settings.openGLRenderer == .wineMetalGL {
+            wineMetalGLStatus
+        } else if !availability.isAvailable, let reason = availability.reason {
+            Text("WineMetalGL: \(reason)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder
+    private var wineMetalGLStatus: some View {
+        if !availability.isAvailable {
+            Label(
+                "Using Apple OpenGL: \(availability.reason ?? "WineMetalGL is unavailable.")",
+                systemImage: "exclamationmark.triangle.fill"
+            )
+            .font(.caption)
+            .foregroundStyle(.orange)
+        } else if installing {
+            ProgressView("Installing WineMetalGL…")
+                .controlSize(.small)
+        } else if installedVersion == nil {
+            HStack {
+                Label("WineMetalGL isn't installed; Apple OpenGL is used until it is.",
+                      systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.orange)
+                Spacer()
+                Button("Install") { install() }
+            }
+            .font(.caption)
+        } else if RumWineInstaller.isWineMetalGLUpdateAvailable() {
+            HStack {
+                Text("WineMetalGL \(installedVersion ?? "") is installed; "
+                     + "\(RumWineInstaller.wineMetalGLRelease.version) is available.")
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("Update") { install() }
+            }
+            .font(.caption)
+        }
+    }
+
+    /// WineMetalGL stays listed while it's selected, so the reason it isn't used can be shown.
+    private var selectableRenderers: [OpenGLRenderer] {
+        OpenGLRenderer.allCases.filter {
+            $0 == .apple || availability.isAvailable || $0 == bottle.settings.openGLRenderer
+        }
+    }
+
+    private var selection: Binding<OpenGLRenderer> {
+        Binding(
+            get: { bottle.settings.openGLRenderer },
+            set: { renderer in
+                bottle.settings.openGLRenderer = renderer
+                if renderer == .wineMetalGL, availability.isAvailable, installedVersion == nil {
+                    install()
+                }
+            }
+        )
+    }
+
+    private func refresh() {
+        let engine = try? RumWineInstaller.wineEngine(for: bottle.settings.wineEngineID)
+        availability = RumWineInstaller.openGLRendererAvailability(.wineMetalGL, engine: engine)
+        installedVersion = RumWineInstaller.installedWineMetalGLVersion()
+    }
+
+    private func install() {
+        guard !installing else { return }
+        installing = true
+        let isUpdate = installedVersion != nil
+        Task { @MainActor in
+            do {
+                // Running programs have the old DLLs loaded; a first install has nothing to stop.
+                if isUpdate { await RumApp.killBottlesAndWait() }
+                try await RumWineInstaller.downloadAndInstallWineMetalGL()
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+            installing = false
+            refresh()
+        }
     }
 }

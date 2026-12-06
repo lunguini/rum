@@ -83,6 +83,7 @@ struct WineManagerView: View {
                         InfoHeader("Import", note: externalEngineLicenseNote)
                     }
                     DXMTRuntimeSection()
+                    WineMetalGLRuntimeSection()
                     if !externalEngines.isEmpty {
                         Section("External") {
                             ForEach(externalEngines) { engine in

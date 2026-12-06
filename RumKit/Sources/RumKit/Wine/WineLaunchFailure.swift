@@ -28,6 +28,8 @@ public struct WineLaunchFailure: Error, Equatable, LocalizedError {
         /// macOS privacy protection (Downloads, Desktop, Documents, removable or network
         /// volumes) refused Wine access to the program's folder.
         case folderAccessDenied
+        /// The program needs newer OpenGL than the bottle's OpenGL renderer gives.
+        case openGLVersionUnsupported(canUseWineMetalGL: Bool)
         case processExited(Int32)
     }
 
@@ -91,6 +93,9 @@ public struct WineLaunchFailure: Error, Equatable, LocalizedError {
                 logURL: logURL
             )
         }
+        if mentionsUnsupportedOpenGL(output) {
+            return openGLVersionUnsupported(canUseWineMetalGL: true, logURL: logURL)
+        }
         if output.contains("err:virtual:try_map_free_area mmap() error Cannot allocate memory") {
             return WineLaunchFailure(
                 reason: .virtualMemoryAllocation,
@@ -126,6 +131,11 @@ public struct WineLaunchFailure: Error, Equatable, LocalizedError {
         logURL: URL? = nil
     ) -> WineLaunchFailure? {
         if let detectedFailure, terminationStatus != 0 || runtime <= quickFailureInterval {
+            return detectedFailure
+        }
+        // The program said it couldn't get the OpenGL it needs, usually in a dialog the user
+        // then closed, so it may have run for a while and still exited cleanly.
+        if let detectedFailure, case .openGLVersionUnsupported = detectedFailure.reason {
             return detectedFailure
         }
         // A bare non-zero exit with no detected failure pattern is only worth surfacing if the

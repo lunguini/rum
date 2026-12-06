@@ -380,7 +380,7 @@ extension RendererStateStore {
         return destination
     }
 
-    private static func relativePath(of url: URL, to root: URL) -> String {
+    static func relativePath(of url: URL, to root: URL) -> String {
         let rootPath = root.standardizedFileURL.path(percentEncoded: false)
         let urlPath = url.standardizedFileURL.path(percentEncoded: false)
         let prefix = rootPath.hasSuffix("/") ? rootPath : rootPath + "/"

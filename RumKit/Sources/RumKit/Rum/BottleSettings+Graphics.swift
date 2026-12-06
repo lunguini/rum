@@ -28,6 +28,12 @@ extension BottleSettings {
         }
     }
 
+    /// The OpenGL renderer selected for this bottle.
+    public var openGLRenderer: OpenGLRenderer {
+        get { selectedOpenGLRenderer ?? .apple }
+        set { selectedOpenGLRenderer = newValue }
+    }
+
     /// Compatibility view for callers and metadata written by older Rum versions.
     public var dxvk: Bool {
         get { graphicsBackend == .dxvk }

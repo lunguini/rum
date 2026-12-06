@@ -116,6 +116,80 @@ struct DXMTRuntimeSection: View {
     }
 }
 
+/// WineMetalGL's install state in the Wine manager. Bottles choose it under Graphics → OpenGL;
+/// this is where it can be updated or removed.
+struct WineMetalGLRuntimeSection: View {
+    @State private var installedVersion: String?
+    @State private var working = false
+    @State private var errorMessage: String?
+
+    private let release = RumWineInstaller.wineMetalGLRelease
+
+    var body: some View {
+        Section {
+            HStack {
+                VStack(alignment: .leading) {
+                    Label("WineMetalGL", systemImage: "cube.transparent")
+                    Text("OpenGL up to 4.6 via Metal, for Wine 11 engines - "
+                         + "\(release.assetName), \(formatBytes(release.size))")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer()
+                if working {
+                    ProgressView()
+                        .controlSize(.small)
+                } else if let installedVersion {
+                    Text("Installed \(installedVersion)")
+                        .foregroundStyle(.secondary)
+                    if installedVersion != release.version {
+                        Button("Update to \(release.version)") { run(install: true) }
+                    }
+                    Button("Remove") { run(install: false) }
+                } else {
+                    Button("Install") { run(install: true) }
+                }
+            }
+        } header: {
+            InfoHeader(
+                "OpenGL runtime",
+                note: "WineMetalGL (metalsharp/WineMetalGL, LGPL-3.0) replaces Wine's OpenGL for bottles "
+                    + "that choose it in Graphics settings. It needs an x86_64 Wine 11 engine."
+            )
+        }
+        .onAppear { installedVersion = RumWineInstaller.installedWineMetalGLVersion() }
+        .alert("WineMetalGL", isPresented: Binding(
+            get: { errorMessage != nil },
+            set: { if !$0 { errorMessage = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(errorMessage ?? "")
+        }
+    }
+
+    private func run(install: Bool) {
+        working = true
+        let wasInstalled = installedVersion != nil
+        Task { @MainActor in
+            do {
+                // Running programs may have WineMetalGL loaded.
+                if wasInstalled { await RumApp.killBottlesAndWait() }
+                if install {
+                    try await RumWineInstaller.downloadAndInstallWineMetalGL()
+                } else {
+                    try RumWineInstaller.uninstallWineMetalGL()
+                }
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+            installedVersion = RumWineInstaller.installedWineMetalGLVersion()
+            working = false
+        }
+    }
+}
+
 let externalEngineLicenseNote = "External engines are used from software you installed. "
     + "Rum stores a path reference and does not copy, download, or redistribute their runtime files. "
     + "Apple's GPTK license still applies to D3DMetal."

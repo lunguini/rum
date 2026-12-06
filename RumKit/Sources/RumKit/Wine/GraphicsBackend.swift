@@ -84,6 +84,7 @@ public enum GraphicsBackendError: Error, LocalizedError, Equatable, Sendable {
     case unavailable(GraphicsBackend, String)
     case unsupportedArchitecture(GraphicsBackend, BottleArchitecture)
     case conflictingBackend(String, GraphicsBackend, GraphicsBackend)
+    case unavailableOpenGL(String)
 
     public var errorDescription: String? {
         switch self {
@@ -95,6 +96,9 @@ public enum GraphicsBackendError: Error, LocalizedError, Equatable, Sendable {
         case .conflictingBackend(let bottlePath, let active, let requested):
             return "Bottle \(bottlePath) is already running with \(active.displayName); "
                 + "cannot start \(requested.displayName) concurrently."
+        case .unavailableOpenGL(let reason):
+            return "WineMetalGL is unavailable: \(reason) "
+                + "Choose Apple OpenGL in the bottle's Graphics settings, or install WineMetalGL."
         }
     }
 
@@ -110,7 +114,7 @@ public enum GraphicsBackendError: Error, LocalizedError, Equatable, Sendable {
                 return "Select a Wine engine with Metal support in Configuration → Runtime, "
                     + "or choose another renderer."
             }
-        case .unsupportedArchitecture, .conflictingBackend:
+        case .unsupportedArchitecture, .conflictingBackend, .unavailableOpenGL:
             return ""
         }
     }

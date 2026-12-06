@@ -72,6 +72,46 @@ final class WineLaunchFailureTests: XCTestCase {
         )
     }
 
+    func testDetectsOpenGLVersionFailuresFromDialogsAndConsoles() {
+        let messages = [
+            #"0024:trace:msgbox:MSGBOX_OnInit L"This game requires OpenGL 3.3 or newer.""#,
+            "GLFW Error 65543: WGL: OpenGL profile requested but WGL_ARB_create_context_profile is unavailable",
+            "Could not create GL context: The operation completed successfully.",
+            "Your video card drivers seem not to support the required OpenGL version.",
+            "org.lwjgl.LWJGLException: Pixel format not accelerated",
+            "OpenGL core profile 3.2 or later is required"
+        ]
+        for message in messages {
+            let failure = WineLaunchFailure.detect(in: "starting\n\(message)\n")
+            XCTAssertEqual(failure?.reason, .openGLVersionUnsupported(canUseWineMetalGL: true), message)
+        }
+    }
+
+    func testIgnoresOrdinaryOpenGLAndWineDebugLines() {
+        let output = """
+        Renderer: OpenGL 4.6.0 WineMetalGL Compatibility Profile
+        0284:err:d3d:wined3d_check_gl_call >>>>>>> GL_INVALID_FRAMEBUFFER_OPERATION (0x506) from glClear
+        0158:err:wgl:create_context OpenGL 3.3 context not supported by this driver
+        0158:err:winediag:wined3d_dll_init Setting multithreaded command stream to 0.
+        """
+        XCTAssertNil(WineLaunchFailure.detect(in: output))
+    }
+
+    func testOpenGLFailureIsReportedEvenAfterCleanLongRun() {
+        let failure = WineLaunchFailure.openGLVersionUnsupported(canUseWineMetalGL: true)
+        XCTAssertEqual(
+            WineLaunchFailure.failureToReport(detectedFailure: failure, terminationStatus: 0, runtime: 60),
+            failure
+        )
+    }
+
+    func testOpenGLAdviceNamesTheEngineChangeWhenNeeded() {
+        let usable = WineLaunchFailure.openGLVersionUnsupported(canUseWineMetalGL: true)
+        let needsEngine = WineLaunchFailure.openGLVersionUnsupported(canUseWineMetalGL: false)
+        XCTAssertTrue(usable.recoveryAdvice.contains("Graphics → OpenGL"))
+        XCTAssertTrue(needsEngine.recoveryAdvice.contains("Wine 11 engine"))
+    }
+
     func testDetectsWineNestedSignalStackException() {
         let output = """
         00dc:err:virtual:virtual_setup_exception nested exception on signal stack addr 0x7ff806e9d254

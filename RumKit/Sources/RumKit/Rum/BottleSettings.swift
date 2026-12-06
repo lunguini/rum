@@ -230,6 +230,8 @@ public struct BottleSettings: Codable, Equatable {
     /// New renderer selection. `nil` means this is an older metadata file and the legacy `dxvk`
     /// Boolean below is the source of truth until the bottle is explicitly migrated or edited.
     var selectedGraphicsBackend: GraphicsBackend?
+    /// OpenGL renderer. `nil` (bottles from before this setting) means Apple OpenGL.
+    var selectedOpenGLRenderer: OpenGLRenderer?
     /// Optional engine pin. `nil` means the bottle follows Rum's global Wine default.
     public var wineEngineID: String?
 
@@ -239,6 +241,7 @@ public struct BottleSettings: Codable, Equatable {
         self.metalConfig = BottleMetalConfig()
         self.dxvkConfig = BottleDXVKConfig()
         self.selectedGraphicsBackend = nil
+        self.selectedOpenGLRenderer = nil
         self.wineEngineID = nil
     }
 
@@ -252,6 +255,9 @@ public struct BottleSettings: Codable, Equatable {
         self.dxvkConfig = try container.decodeIfPresent(BottleDXVKConfig.self, forKey: .dxvkConfig) ?? BottleDXVKConfig()
         self.selectedGraphicsBackend = try container.decodeIfPresent(
             GraphicsBackend.self, forKey: .selectedGraphicsBackend
+        )
+        self.selectedOpenGLRenderer = try container.decodeIfPresent(
+            OpenGLRenderer.self, forKey: .selectedOpenGLRenderer
         )
         self.wineEngineID = try container.decodeIfPresent(String.self, forKey: .wineEngineID)
     }
