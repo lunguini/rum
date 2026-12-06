@@ -28,7 +28,7 @@ VERSION_FLAGS := MARKETING_VERSION=$(firstword $(subst -, ,$(VERSION))) RUM_FULL
 SHELL := /bin/bash
 XCBEAUTIFY := $(shell command -v xcbeautify)
 
-.PHONY: build build-release run debug lint test graphics-canary clean kill site profiles profile-reset translate
+.PHONY: build build-release run debug lint test graphics-canary clean kill site profiles profile-reset strings translate
 
 build:
 	set -o pipefail; \
@@ -55,8 +55,18 @@ test:
 graphics-canary:
 	./scripts/graphics-canary.sh
 
-# Fill missing translations in Rum/Localizable.xcstrings with Claude (Haiku translates, --review
-# has Sonnet check). Needs uv and `ant auth login` or ANTHROPIC_API_KEY. Try ARGS="--dry-run".
+# Pull new and changed strings from the code into the String Catalogs. The Xcode app does this when it
+# builds; xcodebuild doesn't. Run before `make translate`.
+STRINGSDATA := $(DERIVED)/Build/Intermediates.noindex
+strings: build
+	find "$(STRINGSDATA)/Rum.build/Debug/Rum.build" -name '*.stringsdata' -print0 \
+		| xargs -0 xcrun xcstringstool sync Rum/Localizable.xcstrings --stringsdata
+	find "$(STRINGSDATA)/RumKit.build/Debug/RumKit.build" -name '*.stringsdata' -print0 \
+		| xargs -0 xcrun xcstringstool sync RumKit/Sources/RumKit/Resources/Localizable.xcstrings --stringsdata
+
+# Fill missing translations in the String Catalogs (the app's and RumKit's) with Claude (Haiku
+# translates, --review has Sonnet check). Needs uv and `ant auth login` or ANTHROPIC_API_KEY.
+# Try ARGS="--dry-run".
 translate:
 	uv run scripts/translate_strings.py $(ARGS)
 

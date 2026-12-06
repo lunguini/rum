@@ -169,6 +169,16 @@ payloads, and checks that Wine can create a D3D11 device without touching a real
 `RUM_GRAPHICS_CANARY_ENABLED` repository variable to `true` to run it in CI on a self-hosted
 `macOS`/`rum-graphics` runner.
 
+### Translations
+
+The interface's text lives in two String Catalogs: `Rum/Localizable.xcstrings` for the app and
+`RumKit/Sources/RumKit/Resources/Localizable.xcstrings` for RumKit's error messages and renderer
+descriptions. Building in Xcode extracts new strings into them automatically; from the command
+line, run `make strings`. `make translate`
+then fills every missing language with Claude (sign in with `ant auth login` or set
+`ANTHROPIC_API_KEY`); add `ARGS="--review"` for a second pass by Sonnet, or `ARGS="--dry-run"` to
+count what's missing.
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) for more.
 
 ## Sponsoring

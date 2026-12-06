@@ -2,14 +2,15 @@
 # requires-python = ">=3.10"
 # dependencies = ["anthropic>=2.17,<3", "pydantic>=2"]
 # ///
-"""Fill missing translations in Rum's String Catalog with Claude.
+"""Fill missing translations in Rum's String Catalogs with Claude.
 
 Claude Haiku 5.5 translates every string a language is missing, in batches. With --review,
 Claude Sonnet 5.5 then checks each new translation against the English and corrects it.
 Placeholders such as %@ and %lld must come back unchanged, and product names stay in English;
 a translation that breaks either is dropped and reported, never written.
 
-Strings with plural or device variations are reported and left for a person.
+Strings with plural or device variations are reported and left for a person. Both catalogs are
+filled: the app's (Rum/) and RumKit's (error messages and renderer names); --catalog picks one.
 
     make translate                         # every language the catalog has, plus the defaults
     make translate ARGS="--languages de,fr --review"
@@ -30,7 +31,11 @@ from pathlib import Path
 import anthropic
 from pydantic import BaseModel
 
-CATALOG = Path(__file__).resolve().parent.parent / "Rum" / "Localizable.xcstrings"
+ROOT = Path(__file__).resolve().parent.parent
+CATALOGS = [
+    ROOT / "Rum" / "Localizable.xcstrings",
+    ROOT / "RumKit" / "Sources" / "RumKit" / "Resources" / "Localizable.xcstrings",
+]
 TRANSLATE_MODEL = "claude-haiku-5-5"
 REVIEW_MODEL = "claude-sonnet-5-5"
 BATCH_SIZE = 60
@@ -173,16 +178,26 @@ def dump_catalog(value, indent: int = 0) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--catalog", type=Path, default=CATALOG)
+    parser.add_argument("--catalog", type=Path, action="append", help="default: the app's and RumKit's")
     parser.add_argument("--languages", help="comma-separated codes; default: the catalog's plus popular ones")
     parser.add_argument("--review", action="store_true", help=f"have {REVIEW_MODEL} check new translations")
     parser.add_argument("--dry-run", action="store_true", help="report what's missing without calling the API")
     args = parser.parse_args()
 
-    raw = args.catalog.read_text(encoding="utf-8")
+    client = None if args.dry_run else anthropic.Anthropic()
+    for path in args.catalog or CATALOGS:
+        if len(args.catalog or CATALOGS) > 1:
+            print(f"{path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}:")
+        if translate_catalog(path, args, client) != 0:
+            return 1
+    return 0
+
+
+def translate_catalog(path: Path, args: argparse.Namespace, client: anthropic.Anthropic | None) -> int:
+    raw = path.read_text(encoding="utf-8")
     catalog = json.loads(raw, object_pairs_hook=collections.OrderedDict)
     if dump_catalog(catalog) + ("\n" if raw.endswith("\n") else "") != raw:
-        print("The catalog isn't formatted the way Xcode writes it; open it in Xcode once first.", file=sys.stderr)
+        print(f"{path} isn't formatted the way Xcode writes it; open it in Xcode once first.", file=sys.stderr)
         return 1
 
     strings = catalog["strings"]
@@ -199,7 +214,6 @@ def main() -> int:
     if with_variations:
         print(f"Skipping {len(with_variations)} strings with plural or device variations: {with_variations}")
 
-    client = None if args.dry_run else anthropic.Anthropic()
     written = 0
     for language in languages:
         missing = [
@@ -234,8 +248,8 @@ def main() -> int:
         print(f"  {language}: {len(results)} translated")
 
     if not args.dry_run and written:
-        args.catalog.write_text(dump_catalog(catalog) + ("\n" if raw.endswith("\n") else ""), encoding="utf-8")
-        print(f"Wrote {written} translations to {args.catalog}")
+        path.write_text(dump_catalog(catalog) + ("\n" if raw.endswith("\n") else ""), encoding="utf-8")
+        print(f"Wrote {written} translations to {path}")
     return 0
 
 
