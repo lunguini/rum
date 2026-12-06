@@ -58,7 +58,8 @@ struct ContentView: View {
             if checkRumWineUpdates {
                 let updateStatus = await RumWineInstaller.shouldUpdateRumWine()
                 guard updateStatus.shouldUpdate else { return }
-                let localVersion = RumWineInstaller.installedWineVersion() ?? "unknown"
+                let localVersion = RumWineInstaller.installedWineVersion()
+                    ?? String(localized: "unknown", comment: "An unknown Wine version")
                 let alert = NSAlert()
                 alert.messageText = String(localized: "update.rumwine.title")
                 alert.informativeText = String(format: String(localized: "update.rumwine.description"),

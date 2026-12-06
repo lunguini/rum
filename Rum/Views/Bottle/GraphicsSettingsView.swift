@@ -137,8 +137,10 @@ struct GraphicsSettingsView: View {
             return
         }
         bottle.settings.graphicsBackend = resolution.backend
-        let reason = resolution.reason ?? "The selected engine is incompatible with the previous renderer."
-        rendererFallbackMessage = "Renderer changed to WineD3D: \(reason)"
+        let reason = resolution.reason
+            ?? String(localized: "The selected engine is incompatible with the previous renderer.",
+                comment: "Why the renderer was switched to WineD3D")
+        rendererFallbackMessage = String(localized: "Renderer changed to WineD3D: \(reason)")
     }
 }
 
@@ -185,7 +187,7 @@ struct OpenGLRendererRows: View {
     private var wineMetalGLStatus: some View {
         if !availability.isAvailable {
             Label(
-                "Using Apple OpenGL: \(availability.reason ?? "WineMetalGL is unavailable.")",
+                "Using Apple OpenGL: \(availability.reason ?? String(localized: "WineMetalGL is unavailable."))",
                 systemImage: "exclamationmark.triangle.fill"
             )
             .font(.caption)
@@ -204,8 +206,10 @@ struct OpenGLRendererRows: View {
             .font(.caption)
         } else if RumWineInstaller.isWineMetalGLUpdateAvailable() {
             HStack {
-                Text("WineMetalGL \(installedVersion ?? "") is installed; "
-                     + "\(RumWineInstaller.wineMetalGLRelease.version) is available.")
+                Text("""
+                    WineMetalGL \(installedVersion ?? "") is installed; \
+                    \(RumWineInstaller.wineMetalGLRelease.version) is available.
+                    """)
                     .foregroundStyle(.secondary)
                 Spacer()
                 Button("Update") { confirmingUpdate = true }
@@ -266,5 +270,6 @@ struct OpenGLRendererRows: View {
 }
 
 /// Updating or removing WineMetalGL replaces files that running programs have loaded.
-let wineMetalGLStopWarning = "Everything running in your bottles is stopped first, "
-    + "so save your games before continuing."
+var wineMetalGLStopWarning: String {
+    String(localized: "Everything running in your bottles is stopped first, so save your games before continuing.")
+}

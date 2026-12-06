@@ -76,8 +76,10 @@ struct RuntimeSettingsView: View {
                         .foregroundStyle(.secondary)
                 } else {
                     Label(
-                        "This bottle's selected engine is unavailable. Choose another engine or "
-                            + "follow the global default.",
+                        """
+                        This bottle's selected engine is unavailable. Choose another engine or \
+                        follow the global default.
+                        """,
                         systemImage: "exclamationmark.triangle.fill"
                     )
                     .font(.caption)
@@ -137,10 +139,10 @@ struct RuntimeSettingsView: View {
                 cancelPendingSelection()
             }
         } message: {
-            Text(
-                "Anything running in this bottle is stopped now, so save your game first. "
-                    + "The new engine is used from the next launch; the bottle's files are kept."
-            )
+            Text("""
+                Anything running in this bottle is stopped now, so save your game first. \
+                The new engine is used from the next launch; the bottle's files are kept.
+                """)
         }
         .sheet(isPresented: $showingManager, onDismiss: reload) {
             WineManagerView()
@@ -149,16 +151,17 @@ struct RuntimeSettingsView: View {
 
     private var globalOptionTitle: String {
         if let globalEngine {
-            return "Follow global default (\(globalEngine.displayName))"
+            let engineName = globalEngine.displayName
+            return String(localized: "Follow global default (\(engineName))",
+                comment: "A Wine engine choice; the value is an engine")
         }
-        return "Follow global default (not installed)"
+        return String(localized: "Follow global default (not installed)", comment: "A Wine engine choice")
     }
 
     private var pendingDisplayName: String {
-        guard let pendingSelection else { return "global default" }
-        if pendingSelection == Self.followGlobalID {
-            return "global default"
-        }
+        let globalDefault = String(localized: "global default",
+            comment: "Ends “Use …”, the button that confirms a Wine engine change")
+        guard let pendingSelection, pendingSelection != Self.followGlobalID else { return globalDefault }
         return engines.first(where: { $0.id == pendingSelection })?.displayName ?? pendingSelection
     }
 
@@ -199,7 +202,9 @@ struct RuntimeSettingsView: View {
             return
         }
         bottle.settings.graphicsBackend = resolution.backend
-        let reason = resolution.reason ?? "The selected engine is incompatible with the previous renderer."
-        rendererFallbackMessage = "Renderer changed to WineD3D: \(reason)"
+        let reason = resolution.reason
+            ?? String(localized: "The selected engine is incompatible with the previous renderer.",
+                comment: "Why the renderer was switched to WineD3D")
+        rendererFallbackMessage = String(localized: "Renderer changed to WineD3D: \(reason)")
     }
 }

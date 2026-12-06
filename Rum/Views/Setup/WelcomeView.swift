@@ -65,8 +65,8 @@ struct WelcomeView: View {
                 Section("Required") {
                     DependencyRow(name: "Rosetta", detail: nil, state: status.map { $0.rosetta ? .ready : .missing })
                     DependencyRow(
-                        name: "Wine engine",
-                        detail: status?.wineEngine ?? (status == nil ? nil : "Not installed"),
+                        name: String(localized: "Wine engine"),
+                        detail: status?.wineEngine ?? (status == nil ? nil : String(localized: "Not installed")),
                         state: status.map { $0.wineEngine != nil ? .ready : .missing }
                     ) {
                         Button(status?.wineEngine == nil ? "Choose…" : "Manage…") {
@@ -150,8 +150,10 @@ private struct SetupChooser: View {
                         Label("DXVK and DXMT for DirectX games", systemImage: "gamecontroller")
                         Label("A Default bottle, ready for your games", systemImage: "shippingbox")
                     } footer: {
-                        Text("Downloads about 500 MB. Sikarugir is a third-party Wine build; "
-                             + "you can switch engines any time in Settings.")
+                        Text("""
+                            Downloads about 500 MB. Sikarugir is a third-party Wine build; \
+                            you can switch engines any time in Settings.
+                            """)
                     }
                 } else {
                     Section {
@@ -166,8 +168,10 @@ private struct SetupChooser: View {
                         Toggle("DXMT (DirectX 10–11 via Metal)", isOn: $plan.installDXMT)
                         Toggle("Create a Default bottle", isOn: $plan.createDefaultBottle)
                     } footer: {
-                        Text("WineD3D comes with every engine, so games still run with both "
-                             + "graphics runtimes off. DXMT is skipped if the engine can't use it.")
+                        Text("""
+                            WineD3D comes with every engine, so games still run with both \
+                            graphics runtimes off. DXMT is skipped if the engine can't use it.
+                            """)
                     }
                 }
             }

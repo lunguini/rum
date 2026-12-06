@@ -219,12 +219,12 @@ struct LibraryView: View {
                     Menu {
                         Picker("Sort by", selection: $sort) {
                             ForEach(LibrarySort.allCases, id: \.self) { sort in
-                                Text(LocalizedStringKey(sort.rawValue)).tag(sort)
+                                Text(sort.title).tag(sort)
                             }
                         }
                         .pickerStyle(.inline)
                     } label: {
-                        Label(LocalizedStringKey(sort.rawValue), systemImage: "arrow.up.arrow.down")
+                        Label(sort.title, systemImage: "arrow.up.arrow.down")
                             .labelStyle(.titleAndIcon)
                     }
                     .menuStyle(.borderlessButton)

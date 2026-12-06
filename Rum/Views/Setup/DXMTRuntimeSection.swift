@@ -69,8 +69,10 @@ struct DXMTRuntimeSection: View {
         } header: {
             InfoHeader(
                 "Graphics runtimes",
-                note: "DXMT is a separate renderer payload. It works only with Wine engines "
-                    + "that expose the required macOS driver API."
+                note: String(localized: """
+                    DXMT is a separate renderer payload. It works only with Wine engines that expose the required \
+                    macOS driver API.
+                    """)
             )
         }
         .task {
@@ -128,12 +130,12 @@ struct WineMetalGLRuntimeSection: View {
     private let release = RumWineInstaller.wineMetalGLRelease
 
     var body: some View {
+        let size = formatBytes(release.size)
         Section {
             HStack {
                 VStack(alignment: .leading) {
                     Label("WineMetalGL", systemImage: "cube.transparent")
-                    Text("OpenGL up to 4.6 via Metal, for Wine 11 engines - "
-                         + "\(release.assetName), \(formatBytes(release.size))")
+                    Text("OpenGL up to 4.6 via Metal, for Wine 11 engines - \(release.assetName), \(size)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -156,8 +158,10 @@ struct WineMetalGLRuntimeSection: View {
         } header: {
             InfoHeader(
                 "OpenGL runtime",
-                note: "WineMetalGL (metalsharp/WineMetalGL, LGPL-3.0) replaces Wine's OpenGL for bottles "
-                    + "that choose it in Graphics settings. It needs an x86_64 Wine 11 engine."
+                note: String(localized: """
+                    WineMetalGL (metalsharp/WineMetalGL, LGPL-3.0) replaces Wine's OpenGL for bottles that choose it \
+                    in Graphics settings. It needs an x86_64 Wine 11 engine.
+                    """)
             )
         }
         .onAppear { installedVersion = RumWineInstaller.installedWineMetalGLVersion() }
@@ -205,9 +209,19 @@ struct WineMetalGLRuntimeSection: View {
     }
 }
 
-let externalEngineLicenseNote = "External engines are used from software you installed. "
-    + "Rum stores a path reference and does not copy, download, or redistribute their runtime files. "
-    + "Apple's GPTK license still applies to D3DMetal."
+var externalEngineLicenseNote: String {
+    String(localized: """
+        External engines are used from software you installed. Rum stores a path reference and does not copy, \
+        download, or redistribute their runtime files. Apple's GPTK license still applies to D3DMetal.
+        """)
+}
+
+var sikarugirDownloadsNote: String {
+    String(localized: """
+        Sikarugir engines are third-party Wine builds. Review their licenses and compatibility before use. \
+        The first install also fetches the official template support files.
+        """)
+}
 
 func formatBytes(_ bytes: Int) -> String {
     let formatter = ByteCountFormatter()

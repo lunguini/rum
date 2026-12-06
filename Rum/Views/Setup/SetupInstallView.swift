@@ -83,18 +83,24 @@ struct SetupInstallView: View {
     static func steps(for plan: SetupPlan) -> [SetupStep] {
         var steps: [SetupStep] = []
         if !Rosetta2.isRosettaInstalled {
-            steps.append(SetupStep(kind: .rosetta, title: "Install Rosetta", required: true))
+            let title = String(localized: "Install Rosetta")
+            steps.append(SetupStep(kind: .rosetta, title: title, required: true))
         }
         let engineTitle = switch plan.engine {
-        case .sikarugir: "Install the Sikarugir Wine engine"
-        case .gcenx: "Install Gcenx Wine"
-        case .external(let choice): "Use \(choice.name)"
+        case .sikarugir: String(localized: "Install the Sikarugir Wine engine")
+        case .gcenx: String(localized: "Install Gcenx Wine")
+        case .external(let choice): String(localized: "Use \(choice.name)", comment: "Setup step; a Wine engine")
         }
         steps.append(SetupStep(kind: .engine, title: engineTitle, required: true))
-        if plan.installDXVK { steps.append(SetupStep(kind: .dxvk, title: "Install DXVK", required: false)) }
-        if plan.installDXMT { steps.append(SetupStep(kind: .dxmt, title: "Install DXMT", required: false)) }
+        if plan.installDXVK {
+            steps.append(SetupStep(kind: .dxvk, title: String(localized: "Install DXVK"), required: false))
+        }
+        if plan.installDXMT {
+            steps.append(SetupStep(kind: .dxmt, title: String(localized: "Install DXMT"), required: false))
+        }
         if plan.createDefaultBottle {
-            steps.append(SetupStep(kind: .bottle, title: "Create your Default bottle", required: false))
+            let title = String(localized: "Create your Default bottle")
+            steps.append(SetupStep(kind: .bottle, title: title, required: false))
         }
         return steps
     }
@@ -111,7 +117,7 @@ struct SetupInstallView: View {
             if case .failed = steps[index].state, steps[index].required {
                 failedRequired = true
                 for rest in steps.indices where rest > index {
-                    steps[rest].state = .skipped("Needs the step above.")
+                    steps[rest].state = .skipped(String(localized: "Needs the step above."))
                 }
                 break
             }
@@ -124,7 +130,9 @@ struct SetupInstallView: View {
     private func perform(_ kind: SetupStepKind) async throws -> SetupStepState {
         switch kind {
         case .rosetta:
-            guard try await Rosetta2.installRosetta() else { throw SetupError("Rosetta could not be installed.") }
+            guard try await Rosetta2.installRosetta() else {
+                throw SetupError(String(localized: "Rosetta could not be installed."))
+            }
         case .engine:
             await RumApp.killBottlesAndWait()
             try await installEngine()
@@ -135,7 +143,7 @@ struct SetupInstallView: View {
         case .bottle:
             bottleVM.loadBottles()
             if !bottleVM.bottles.isEmpty {
-                return .skipped("You already have a bottle, so none was created.")
+                return .skipped(String(localized: "You already have a bottle, so none was created."))
             }
             _ = try await bottleVM.createDefaultBottle()
         }
@@ -144,20 +152,27 @@ struct SetupInstallView: View {
 
     private func installDXVK() async throws {
         guard let asset = await RumWineInstaller.fetchLatestDXVKRelease(), let url = asset.downloadURL else {
-            throw SetupError("Couldn't find a DXVK download. You can install it later from Settings.")
+            throw SetupError(String(localized: """
+                Couldn't find a DXVK download. You can install it later from Settings.
+                """))
         }
         let tarball = try await RumWineInstaller.downloadVerified(from: url, sha256: asset.sha256, name: asset.name)
         await Task.detached { RumWineInstaller.installDXVK(from: tarball) }.value
-        guard RumWineInstaller.isDXVKInstalled() else { throw SetupError("DXVK could not be installed.") }
+        guard RumWineInstaller.isDXVKInstalled() else {
+            throw SetupError(String(localized: "DXVK could not be installed."))
+        }
     }
 
     private func installDXMT() async throws -> SetupStepState {
         if let capabilities = RumWineInstaller.wineGraphicsCapabilities(for: nil),
            !capabilities.macDriverExportsRequiredAPI {
-            return .skipped("\(capabilities.engineName) can't use DXMT, so it was skipped.")
+            return .skipped(String(localized: "\(capabilities.engineName) can't use DXMT, so it was skipped.",
+                comment: "Note under a setup step; the value is a Wine engine"))
         }
         guard let release = await RumWineInstaller.fetchLatestDXMTRelease() else {
-            throw SetupError("Couldn't find a DXMT download. You can install it later from the Wine manager.")
+            throw SetupError(String(localized: """
+                Couldn't find a DXMT download. You can install it later from the Wine manager.
+                """))
         }
         let tarball = try await RumWineInstaller.downloadVerified(release)
         try await RumWineInstaller.installDXMT(from: tarball, version: release.version)
@@ -170,14 +185,18 @@ struct SetupInstallView: View {
             try await installFirstWorkingSikarugirEngine()
         case .gcenx:
             guard let release = await RumWineInstaller.fetchLatestRelease() else {
-                throw SetupError("Couldn't reach the Wine download list. Check your connection and try again.")
+                throw SetupError(String(localized: """
+                    Couldn't reach the Wine download list. Check your connection and try again.
+                    """))
             }
             let tarball = try await RumWineInstaller.downloadVerified(release)
             try await RumWineInstaller.install(from: tarball, version: release.version, activate: false)
             let id = WineEngine.managedID(kind: .gcenx, version: release.version)
             guard await RumWineInstaller.engineStarts(id) else {
-                throw SetupError("Wine \(release.version) installed but couldn't start on this Mac. "
-                    + "Try the Sikarugir engine instead.")
+                throw SetupError(String(localized: """
+                    Wine \(release.version) installed but couldn't start on this Mac. Try the Sikarugir engine \
+                    instead.
+                    """))
             }
             try RumWineInstaller.activateWineEngine(id)
         case .external(let choice):
@@ -196,7 +215,9 @@ struct SetupInstallView: View {
         let releases = await RumWineInstaller.fetchAvailableSikarugirReleases()
             .filter { $0.version.hasPrefix("WS12") && !$0.version.lowercased().contains("battle") }
         guard !releases.isEmpty else {
-            throw SetupError("Couldn't reach the Sikarugir engine list. Check your connection and try again.")
+            throw SetupError(String(localized: """
+                Couldn't reach the Sikarugir engine list. Check your connection and try again.
+                """))
         }
         // Newest build per Wine version ("WS12WineSikarugir11.0_1" → "11"), newest version first.
         var seenLines = Set<String>()
@@ -215,8 +236,9 @@ struct SetupInstallView: View {
             }
             try? RumWineInstaller.removeWineEngine(release.id)
         }
-        throw SetupError("None of the recent Sikarugir engines could start on this Mac. "
-            + "Try Advanced setup with the Gcenx engine.")
+        throw SetupError(String(localized: """
+            None of the recent Sikarugir engines could start on this Mac. Try Advanced setup with the Gcenx engine.
+            """))
     }
 
     @ViewBuilder

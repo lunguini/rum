@@ -78,7 +78,9 @@ final class BottleVM: ObservableObject, @unchecked Sendable {
     func createDefaultBottle() async throws -> URL {
         let location = UserDefaults.standard.url(forKey: "defaultBottleLocation") ?? BottleData.defaultBottleDir
         let url = location.appending(path: UUID().uuidString)
-        try await createBottle(at: url, name: "Default", winVersion: .win10, architecture: .win64)
+        let name = String(localized: "Default",
+                              comment: "The default bottle’s name, or the global Wine engine")
+        try await createBottle(at: url, name: name, winVersion: .win10, architecture: .win64)
         UserDefaults.standard.set(url, forKey: Self.defaultBottleKey)
         return url
     }
@@ -126,11 +128,16 @@ final class BottleVM: ObservableObject, @unchecked Sendable {
             try await Wine.changeWinVersion(bottle: bottle, win: winVersion)
             // wineboot failing leaves a prefix that looks fine but can't run anything.
             guard RumWineInstaller.isPrefixInitialized(newBottleDir) else {
-                let engine = (try? RumWineInstaller.wineEngine(for: nil))?.displayName ?? "The Wine engine"
-                throw BottleCreationError(
-                    errorDescription: "\(engine) couldn't set up the bottle. "
-                        + "Choose another engine in Wine Manager and try again."
-                )
+                let message = if let engine = (try? RumWineInstaller.wineEngine(for: nil))?.displayName {
+                    String(localized: """
+                        \(engine) couldn't set up the bottle. Choose another engine in Wine Manager and try again.
+                        """)
+                } else {
+                    String(localized: """
+                        The Wine engine couldn't set up the bottle. Choose another engine in Wine Manager and try again.
+                        """)
+                }
+                throw BottleCreationError(errorDescription: message)
             }
             let wineVer = try await Wine.wineVersion(bottle: bottle)
 

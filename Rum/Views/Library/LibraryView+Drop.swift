@@ -52,7 +52,7 @@ extension LibraryView {
                 page = .library
             }
             selection = id
-            notice = LibraryNotice(text: String(format: "%@ is already in your library", existing.name),
+            notice = LibraryNotice(text: String(localized: "\(existing.name) is already in your library"),
                                    systemImage: "checkmark.circle")
             return
         }

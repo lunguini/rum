@@ -22,6 +22,13 @@ import RumKit
 enum LibraryInspectorTab: String, CaseIterable {
     case overview = "Overview"
     case settings = "Settings"
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .overview: "Overview"
+        case .settings: "Settings"
+        }
+    }
 }
 
 /// Details panel for the selected Library program: Play / Stop, where it runs, and its settings.
@@ -33,7 +40,8 @@ struct LibraryInspector: View {
 
     /// The selected program's own settings. The panel is rebuilt for each selection.
     @StateObject private var program: Program
-    @State private var engineName = "Default"
+    @State private var engineName = String(localized: "Default",
+                                                    comment: "The default bottle’s name, or the global Wine engine")
 
     init(bottle: Bottle, item: LibraryPinItem, actions: LibraryItemActions, tab: Binding<LibraryInspectorTab>) {
         self.bottle = bottle
@@ -69,7 +77,7 @@ struct LibraryInspector: View {
 
                 Picker("", selection: $tab) {
                     ForEach(LibraryInspectorTab.allCases, id: \.self) { tab in
-                        Text(LocalizedStringKey(tab.rawValue)).tag(tab)
+                        Text(tab.title).tag(tab)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -100,7 +108,9 @@ struct LibraryInspector: View {
             // Finding the engine reads the engines folder; keep it off the main thread.
             let engineID = bottle.settings.wineEngineID
             engineName = await Task.detached(priority: .userInitiated) {
-                engineID.flatMap { RumWineInstaller.wineEngine(withID: $0)?.displayName } ?? "Default"
+                engineID.flatMap { RumWineInstaller.wineEngine(withID: $0)?.displayName }
+                    ?? String(localized: "Default",
+                                         comment: "The default bottle’s name, or the global Wine engine")
             }.value
         }
     }
@@ -200,7 +210,7 @@ struct LibraryInspector: View {
 
     private func lastPlayed(status: LibraryItemStatus) -> String {
         guard let entry = bottle.settings.runHistory.first(where: { $0.url == item.url }) else {
-            return "Never"
+            return String(localized: "Never", comment: "When a program was last played")
         }
         return entry.lastRun.formatted(.relative(presentation: .named))
     }
@@ -226,8 +236,10 @@ private struct LibraryProgramSettings: View {
                 }
             }
             LibraryRendererPicker(program: program, bottle: program.bottle)
-            Text("The engine and Windows version are shared by everything in the "
-                 + "“\(program.bottle.settings.name)” bottle.")
+            Text("""
+                The engine and Windows version are shared by everything in the \
+                “\(program.bottle.settings.name)” bottle.
+                """)
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Button("Environment Variables & More…", action: onShowAll)
@@ -256,8 +268,10 @@ struct LibraryRendererPicker: View {
                     .tag(GraphicsBackend?.some(backend))
             }
         }
-        .help("Takes effect the next time it starts. When it differs from the bottle's, the renderer "
-              + "is loaded just for this program, copying its files next to the program if needed.")
+        .help("""
+            Takes effect the next time it starts. When it differs from the bottle's, the renderer \
+            is loaded just for this program, copying its files next to the program if needed.
+            """)
         .task(id: "\(bottle.settings.wineEngineID ?? "")|\(bottle.settings.architecture.rawValue)|"
               + bottle.settings.graphicsBackend.rawValue) {
             // Checking the engine's renderers reads the engines folder; keep it off the main thread.

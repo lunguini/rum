@@ -197,8 +197,10 @@ struct LibraryEmptyState: View {
                     .foregroundStyle(.tertiary)
                 Text("Welcome to Rum")
                     .font(.title2.bold())
-                Text("Rum needs a bottle (a small Windows environment) to run games and apps in. "
-                     + "One is enough for most things.")
+                Text("""
+                    Rum needs a bottle (a small Windows environment) to run games and apps in. \
+                    One is enough for most things.
+                    """)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 400)

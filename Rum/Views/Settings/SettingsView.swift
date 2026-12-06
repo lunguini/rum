@@ -115,9 +115,11 @@ struct SettingsView: View {
         } header: {
             Text("Bottles")
         } footer: {
-            Text("A bottle is a self-contained Windows environment. One bottle is enough for most games "
-                 + "and apps; create another for 32-bit-only programs or to keep something isolated. "
-                 + "Right-click a bottle to rename, move, export or remove it.")
+            Text("""
+                A bottle is a self-contained Windows environment. One bottle is enough for most games \
+                and apps; create another for 32-bit-only programs or to keep something isolated. \
+                Right-click a bottle to rename, move, export or remove it.
+                """)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -160,9 +162,10 @@ struct SettingsView: View {
     }
 
     private func bottleDetails(_ bottle: Bottle) -> String {
-        guard bottle.isAvailable else { return "Unavailable" }
+        guard bottle.isAvailable else { return String(localized: "Unavailable", comment: "A missing bottle") }
         let engine = bottle.settings.wineEngineID
-            .flatMap { RumWineInstaller.wineEngine(withID: $0)?.displayName } ?? "Default engine"
+            .flatMap { RumWineInstaller.wineEngine(withID: $0)?.displayName }
+            ?? String(localized: "Default engine", comment: "A bottle that uses the global Wine engine")
         return "\(bottle.settings.architecture.pretty()) · \(engine)"
     }
 

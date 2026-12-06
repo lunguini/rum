@@ -115,9 +115,7 @@ struct WineManagerView: View {
                     } header: {
                         InfoHeader(
                             "Available Sikarugir Downloads",
-                            note: "Sikarugir engines are third-party Wine builds. "
-                                + "Review their licenses and compatibility before use. "
-                                + "The first install also fetches the official template support files."
+                            note: sikarugirDownloadsNote
                         )
                     }
                 }
@@ -370,7 +368,8 @@ struct WineManagerView: View {
                 let starts = await RumWineInstaller.engineStarts(release.id)
                 if !starts { try? RumWineInstaller.removeWineEngine(release.id) }
                 await load()
-                if !starts { errorMessage = "\(release.displayName) couldn't start on this Mac and was removed." }
+                let name = release.displayName
+                if !starts { errorMessage = String(localized: "\(name) couldn't start on this Mac and was removed.") }
             } catch {
                 errorMessage = error.localizedDescription
             }

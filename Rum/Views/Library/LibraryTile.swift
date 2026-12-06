@@ -81,18 +81,19 @@ enum LibraryItemStatus: Equatable {
     func text(at now: Date = Date()) -> String {
         switch self {
         case .missing:
-            return "File not found"
+            return String(localized: "File not found", comment: "Library status of a program whose file is gone")
         case .starting:
-            return "Starting…"
+            return String(localized: "Starting…", comment: "Library status of a program that is launching")
         case .running(let instances, let since):
-            var parts = ["Running"]
-            if instances > 1 { parts.append("\(instances) open") }
+            var parts = [String(localized: "Running", comment: "Library status of a running program")]
+            if instances > 1 { parts.append(String(localized: "\(instances) open", comment: "Running copies")) }
             if let since, let uptime = Self.uptime(since: since, now: now) { parts.append(uptime) }
             return parts.joined(separator: " · ")
         case .played(let date):
-            return "Played \(date.formatted(.relative(presentation: .named)))"
+            let when = date.formatted(.relative(presentation: .named))
+            return String(localized: "Played \(when)", comment: "Library status; the value is e.g. “2 days ago”")
         case .notPlayed:
-            return "Not played yet"
+            return String(localized: "Not played yet", comment: "Library status of a program never run")
         }
     }
 
@@ -100,7 +101,9 @@ enum LibraryItemStatus: Equatable {
     static func uptime(since: Date, now: Date) -> String? {
         let minutes = Int(now.timeIntervalSince(since) / 60)
         guard minutes >= 1 else { return nil }
-        return minutes < 60 ? "\(minutes) min" : "\(minutes / 60) h \(minutes % 60) min"
+        return minutes < 60
+            ? String(localized: "\(minutes) min", comment: "How long a program has been running")
+            : String(localized: "\(minutes / 60) h \(minutes % 60) min", comment: "How long a program has been running")
     }
 
     /// A coloured dot for states worth noticing.
@@ -211,9 +214,13 @@ struct LibraryCard: View {
         let monthAgo = Calendar.current.date(byAdding: .month, value: -1, to: Date()) ?? Date()
         let recent = entry.runCount(since: monthAgo)
         if recent > 0 {
-            return recent == 1 ? "Played once last month" : "Played \(recent) times last month"
+            return recent == 1
+                ? String(localized: "Played once last month")
+                : String(localized: "Played \(recent) times last month")
         }
-        return entry.runCount == 1 ? "Played once" : "Played \(entry.runCount) times"
+        return entry.runCount == 1
+            ? String(localized: "Played once")
+            : String(localized: "Played \(entry.runCount) times")
     }
 
     @ViewBuilder
@@ -377,7 +384,7 @@ struct LibraryItemMenu: View {
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
-        panel.message = String(format: "Locate “%@”", item.url.lastPathComponent)
+        panel.message = String(localized: "Locate “\(item.url.lastPathComponent)”")
         let bottle = item.bottle
         let oldURL = item.url
         panel.begin { result in

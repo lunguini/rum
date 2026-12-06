@@ -1,85 +1,771 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "config.architecture" : {
+    "" : {
+
+    },
+    " " : {
+
+    },
+    "%@ - %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Architecture"
+            "state" : "new",
+            "value" : "%1$@ - %2$@"
           }
         }
       }
     },
-    "create.architecture" : {
+    "%@ can't use DXMT, so it was skipped." : {
+      "comment" : "Note under a setup step; the value is a Wine engine"
+    },
+    "%@ couldn't set up the bottle. Choose another engine in Wine Manager and try again." : {
+
+    },
+    "%@ couldn't start on this Mac and was removed." : {
+
+    },
+    "%@ is already in your library" : {
+
+    },
+    "%@ · %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Architecture:"
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
           }
         }
       }
     },
-    "create.architecture.win32Unsupported" : {
+    "%@: %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "The active Wine engine does not support pure 32-bit bottles."
+            "state" : "new",
+            "value" : "%1$@: %2$@"
           }
         }
       }
     },
-    "config.virtualDesktop" : {
+    "%lld" : {
+
+    },
+    "%lld FPS" : {
+
+    },
+    "%lld h %lld min" : {
+      "comment" : "How long a program has been running",
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Emulate Virtual Desktop"
+            "state" : "new",
+            "value" : "%1$lld h %2$lld min"
           }
         }
       }
     },
-    "config.virtualDesktop.custom" : {
+    "%lld min" : {
+      "comment" : "How long a program has been running"
+    },
+    "%lld open" : {
+      "comment" : "Running copies"
+    },
+    "A Default bottle, ready for your games" : {
+
+    },
+    "A bottle is a self-contained Windows environment. One bottle is enough for most games and apps; create another for 32-bit-only programs or to keep something isolated. Right-click a bottle to rename, move, export or remove it." : {
+
+    },
+    "Activate" : {
+
+    },
+    "Add" : {
+
+    },
+    "Add Game or App" : {
+
+    },
+    "Add to Library" : {
+
+    },
+    "Advanced" : {
+
+    },
+    "Anything running in this bottle is stopped now, so save your game first. The new engine is used from the next launch; the bottle's files are kept." : {
+
+    },
+    "Artwork for “%@”" : {
+
+    },
+    "Available Gcenx Downloads" : {
+
+    },
+    "Available Sikarugir Downloads" : {
+
+    },
+    "Back" : {
+
+    },
+    "Basic" : {
+
+    },
+    "Bottle" : {
+
+    },
+    "Bottle Default (%@)" : {
+
+    },
+    "Bottles" : {
+
+    },
+    "Buy Rum a Coffee on Ko-fi…" : {
+
+    },
+    "Can't add .%@ files. Drop a Windows .exe or .bat instead." : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Change Wine engine?" : {
+
+    },
+    "Checking for the latest DXMT runtime…" : {
+
+    },
+    "Choose Image…" : {
+
+    },
+    "Choose a cover image. Portrait images (2:3) look best." : {
+
+    },
+    "Choose a game or app to add to your Library" : {
+
+    },
+    "Choose a program to run in “%@”" : {
+
+    },
+    "Choose…" : {
+
+    },
+    "Clear" : {
+
+    },
+    "Close" : {
+
+    },
+    "Collapse Sidebar (⌃⌘S)" : {
+
+    },
+    "Could not install DXMT" : {
+
+    },
+    "Could not install WineMetalGL" : {
+
+    },
+    "Couldn't find a DXMT download. You can install it later from the Wine manager." : {
+
+    },
+    "Couldn't find a DXVK download. You can install it later from Settings." : {
+
+    },
+    "Couldn't reach the Sikarugir engine list. Check your connection and try again." : {
+
+    },
+    "Couldn't reach the Wine download list. Check your connection and try again." : {
+
+    },
+    "Couldn’t reach Steam." : {
+
+    },
+    "Create Bottle" : {
+
+    },
+    "Create a Default bottle" : {
+
+    },
+    "Create a bottle first, then add games and apps to it." : {
+
+    },
+    "Create your Default bottle" : {
+
+    },
+    "DXMT" : {
+
+    },
+    "DXMT (DirectX 10–11 via Metal)" : {
+
+    },
+    "DXMT is a separate renderer payload. It works only with Wine engines that expose the required macOS driver API." : {
+
+    },
+    "DXVK (DirectX 9–11 via Vulkan)" : {
+
+    },
+    "DXVK and DXMT for DirectX games" : {
+
+    },
+    "DXVK could not be installed." : {
+
+    },
+    "Default" : {
+      "comment" : "The default bottle’s name, or the global Wine engine"
+    },
+    "Default engine" : {
+      "comment" : "A bottle that uses the global Wine engine"
+    },
+    "Details" : {
+
+    },
+    "DirectX translation layer for macOS" : {
+
+    },
+    "Done" : {
+
+    },
+    "Downloading DXVK" : {
+
+    },
+    "Downloads about 500 MB. Sikarugir is a third-party Wine build; you can switch engines any time in Settings." : {
+
+    },
+    "Engine" : {
+
+    },
+    "Environment Variables & More…" : {
+
+    },
+    "Everything running in your bottles is stopped first, so save your games before continuing." : {
+
+    },
+    "Expand Sidebar (⌃⌘S)" : {
+
+    },
+    "External" : {
+
+    },
+    "External engines are used from software you installed. Rum stores a path reference and does not copy, download, or redistribute their runtime files. Apple's GPTK license still applies to D3DMetal." : {
+
+    },
+    "Failed to fetch DXVK release info." : {
+
+    },
+    "Failed to fetch Wine release info." : {
+
+    },
+    "Failed to install Wine." : {
+
+    },
+    "File not found" : {
+      "comment" : "Library status of a program whose file is gone"
+    },
+    "Find Artwork…" : {
+
+    },
+    "Folders can't be added. Drop the game's .exe from inside it instead." : {
+
+    },
+    "Follow global default (%@)" : {
+      "comment" : "A Wine engine choice; the value is an engine"
+    },
+    "Follow global default (not installed)" : {
+      "comment" : "A Wine engine choice"
+    },
+    "Following the global default: %@." : {
+
+    },
+    "Force Stop" : {
+
+    },
+    "Force stop everything running in this bottle, whichever Wine engine started it" : {
+
+    },
+    "Found in Bottles" : {
+
+    },
+    "Games & Apps" : {
+
+    },
+    "Games and apps you run show up here." : {
+
+    },
+    "Gcenx Wine" : {
+      "comment" : "A Wine engine choice in setup"
+    },
+    "GitHub" : {
+
+    },
+    "Global default" : {
+
+    },
+    "Global default: %@" : {
+
+    },
+    "Graphics" : {
+
+    },
+    "Graphics (optional)" : {
+
+    },
+    "Graphics runtimes" : {
+
+    },
+    "Hide Details" : {
+
+    },
+    "Hide this suggestion" : {
+
+    },
+    "History" : {
+
+    },
+    "Home" : {
+
+    },
+    "Import" : {
+
+    },
+    "Import %@" : {
+
+    },
+    "Import Game Porting Toolkit…" : {
+
+    },
+    "Install" : {
+
+    },
+    "Install DXMT" : {
+
+    },
+    "Install DXMT runtime…" : {
+
+    },
+    "Install DXVK" : {
+
+    },
+    "Install Gcenx Wine" : {
+
+    },
+    "Install Rosetta" : {
+
+    },
+    "Install Selected" : {
+
+    },
+    "Install the Sikarugir Wine engine" : {
+
+    },
+    "Installed %@" : {
+
+    },
+    "Installing DXVK" : {
+
+    },
+    "Installing WineMetalGL…" : {
+
+    },
+    "Install…" : {
+
+    },
+    "Last played" : {
+
+    },
+    "Latest %@" : {
+
+    },
+    "Locate “%@”" : {
+
+    },
+    "Locate…" : {
+
+    },
+    "Location" : {
+
+    },
+    "Mac apps can't be added. Drop the game's Windows .exe instead." : {
+
+    },
+    "Make Default" : {
+
+    },
+    "Manage" : {
+
+    },
+    "Manage Wine engines…" : {
+
+    },
+    "Managed" : {
+
+    },
+    "Manage…" : {
+
+    },
+    "Missing" : {
+
+    },
+    "Missing engine: %@" : {
+
+    },
+    "More" : {
+
+    },
+    "Most Played" : {
+
+    },
+    "Name" : {
+
+    },
+    "Needs the step above." : {
+
+    },
+    "Never" : {
+      "comment" : "When a program was last played"
+    },
+    "New Bottle…" : {
+
+    },
+    "No Selection" : {
+
+    },
+    "No Sikarugir engines are available right now." : {
+
+    },
+    "No Steam games found." : {
+
+    },
+    "No global Wine default" : {
+
+    },
+    "No supported external Wine engine was found in /Applications" : {
+
+    },
+    "No usable global Wine engine is installed." : {
+
+    },
+    "None of the recent Sikarugir engines could start on this Mac. Try Advanced setup with the Gcenx engine." : {
+
+    },
+    "Not installed" : {
+
+    },
+    "Not played yet" : {
+      "comment" : "Library status of a program never run"
+    },
+    "Nothing Played Yet" : {
+
+    },
+    "Nothing running" : {
+
+    },
+    "OK" : {
+
+    },
+    "Open Rum on GitHub" : {
+
+    },
+    "OpenGL" : {
+
+    },
+    "OpenGL runtime" : {
+
+    },
+    "OpenGL up to 4.6 via Metal, for Wine 11 engines - %@, %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Custom"
+            "state" : "new",
+            "value" : "OpenGL up to 4.6 via Metal, for Wine 11 engines - %1$@, %2$@"
           }
         }
       }
     },
-    "config.virtualDesktop.height" : {
+    "Overview" : {
+
+    },
+    "Pick a Windows program on your Mac to keep it here." : {
+
+    },
+    "Pinned to %@. Changes apply on the next launch." : {
+
+    },
+    "Play" : {
+
+    },
+    "Played %@" : {
+      "comment" : "Library status; the value is e.g. “2 days ago”"
+    },
+    "Played %lld times" : {
+
+    },
+    "Played %lld times last month" : {
+
+    },
+    "Played once" : {
+
+    },
+    "Played once last month" : {
+
+    },
+    "Programs installed in your bottles that have a Start Menu shortcut." : {
+
+    },
+    "Programs you run show up here." : {
+
+    },
+    "Recently Added" : {
+
+    },
+    "Recently Played" : {
+
+    },
+    "Refresh Wine releases" : {
+
+    },
+    "Remove" : {
+
+    },
+    "Remove WineMetalGL?" : {
+
+    },
+    "Remove from History" : {
+
+    },
+    "Remove from Library" : {
+
+    },
+    "Renderer" : {
+
+    },
+    "Renderer changed to WineD3D: %@" : {
+
+    },
+    "Report an Issue…" : {
+
+    },
+    "Required" : {
+
+    },
+    "Rosetta could not be installed." : {
+
+    },
+    "Rum" : {
+
+    },
+    "Rum needs a bottle (a small Windows environment) to run games and apps in. One is enough for most things." : {
+
+    },
+    "Run" : {
+
+    },
+    "Run Another Instance" : {
+
+    },
+    "Run a game, app or installer from anywhere on your Mac (⌘O)" : {
+
+    },
+    "Run another instance" : {
+
+    },
+    "Run in" : {
+
+    },
+    "Running" : {
+      "comment" : "Library status of a running program"
+    },
+    "Running Processes" : {
+
+    },
+    "Runtime" : {
+
+    },
+    "Search" : {
+
+    },
+    "Search Steam" : {
+
+    },
+    "See All" : {
+
+    },
+    "Select a game or app to see its details." : {
+
+    },
+    "Setting up DirectX translation" : {
+
+    },
+    "Setting up Rum…" : {
+
+    },
+    "Setting up your bottle…" : {
+
+    },
+    "Settings" : {
+
+    },
+    "Settings, bottles and Wine engines" : {
+
+    },
+    "Settings…" : {
+
+    },
+    "Setup didn't finish" : {
+
+    },
+    "Show Details" : {
+
+    },
+    "Sidebar" : {
+
+    },
+    "Sikarugir (recommended)" : {
+      "comment" : "A Wine engine choice in setup"
+    },
+    "Sikarugir Wine engine" : {
+
+    },
+    "Sikarugir engines are third-party Wine builds. Review their licenses and compatibility before use. The first install also fetches the official template support files." : {
+
+    },
+    "Sort by" : {
+
+    },
+    "Sponsor Rum on GitHub…" : {
+
+    },
+    "Starting %@…" : {
+
+    },
+    "Starting %lld programs…" : {
+
+    },
+    "Starting…" : {
+      "comment" : "Library status of a program that is launching"
+    },
+    "Stop" : {
+
+    },
+    "Stop All" : {
+
+    },
+    "Stop Bottle" : {
+
+    },
+    "Stop Bottles and Remove" : {
+
+    },
+    "Stop Bottles and Update" : {
+
+    },
+    "Support Gcenx's Wine Builds…" : {
+
+    },
+    "Support Rum" : {
+
+    },
+    "Takes effect the next time it starts. When it differs from the bottle's, the renderer is loaded just for this program, copying its files next to the program if needed." : {
+
+    },
+    "That file can't be added. Drop a Windows .exe or .bat instead." : {
+
+    },
+    "The Wine engine couldn't set up the bottle. Choose another engine in Wine Manager and try again." : {
+
+    },
+    "The bottle Run Windows App… uses" : {
+
+    },
+    "The engine and Windows version are shared by everything in the “%@” bottle." : {
+
+    },
+    "The latest DXMT runtime could not be fetched." : {
+
+    },
+    "The selected engine is incompatible with the previous renderer." : {
+      "comment" : "Why the renderer was switched to WineD3D"
+    },
+    "This bottle's selected engine is unavailable. Choose another engine or follow the global default." : {
+
+    },
+    "Unavailable" : {
+      "comment" : "A missing bottle"
+    },
+    "Update" : {
+
+    },
+    "Update WineMetalGL?" : {
+
+    },
+    "Update to %@" : {
+
+    },
+    "Use %@" : {
+      "comment" : "Setup step; a Wine engine"
+    },
+    "Use Icon" : {
+
+    },
+    "Using Apple OpenGL: %@" : {
+
+    },
+    "Ways to support Rum and the Wine builds it uses" : {
+
+    },
+    "Welcome to Rum" : {
+
+    },
+    "Windows" : {
+
+    },
+    "Wine" : {
+
+    },
+    "Wine %@ installed but couldn't start on this Mac. Try the Sikarugir engine instead." : {
+
+    },
+    "Wine Manager" : {
+
+    },
+    "Wine engine" : {
+
+    },
+    "WineD3D comes with every engine, so games still run with both graphics runtimes off. DXMT is skipped if the engine can't use it." : {
+
+    },
+    "WineMetalGL" : {
+
+    },
+    "WineMetalGL %@ is installed; %@ is available." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Height"
+            "state" : "new",
+            "value" : "WineMetalGL %1$@ is installed; %2$@ is available."
           }
         }
       }
     },
-    "config.virtualDesktop.resolution" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resolution"
-          }
-        }
-      }
+    "WineMetalGL (metalsharp/WineMetalGL, LGPL-3.0) replaces Wine's OpenGL for bottles that choose it in Graphics settings. It needs an x86_64 Wine 11 engine." : {
+
     },
-    "config.virtualDesktop.width" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Width"
-          }
-        }
-      }
+    "WineMetalGL is unavailable." : {
+
+    },
+    "WineMetalGL isn't installed; Apple OpenGL is used until it is." : {
+
+    },
+    "WineMetalGL: %@" : {
+
+    },
+    "You already have a bottle, so none was created." : {
+
+    },
+    "You're all set" : {
+
+    },
+    "^[%lld item](inflect: true)" : {
+
     },
     "alert.info" : {
       "localizations" : {
@@ -353,142 +1039,6 @@
         }
       }
     },
-    "button.cancel" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إلغاء"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zrušit"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Annuller"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abbrechen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancel"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancelar"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peru"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Annuler"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Annulla"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "キャンセル"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "취소"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Annuleren"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anuluj"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancelar"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancelar"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anulează"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отмена"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İptal"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Скасувати"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Huỷ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "取消"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "取消"
-          }
-        }
-      }
-    },
     "button.cDrive" : {
       "localizations" : {
         "ar" : {
@@ -625,7 +1175,144 @@
         }
       }
     },
+    "button.cancel" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušit"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuller"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peru"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuleren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anulează"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмена"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İptal"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huỷ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        }
+      }
+    },
     "button.createBottle" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1442,6 +2129,7 @@
       }
     },
     "button.refresh" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3346,6 +4034,16 @@
         }
       }
     },
+    "config.architecture" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Architecture"
+          }
+        }
+      }
+    },
     "config.avx" : {
       "localizations" : {
         "ar" : {
@@ -4301,6 +4999,7 @@
       }
     },
     "config.dxvk" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6782,6 +7481,7 @@
       }
     },
     "config.title.dxvk" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7189,138 +7889,52 @@
         }
       }
     },
-    "config.winecfg" : {
+    "config.virtualDesktop" : {
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "فتح تكوين Wine"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otevřít konfiguraci Wine"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Åben Wine Konfiguration"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öffne die Wine-Konfiguration"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Wine Configuration"
+            "value" : "Emulate Virtual Desktop"
           }
-        },
-        "es" : {
+        }
+      }
+    },
+    "config.virtualDesktop.custom" : {
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir configuración de Wine"
+            "value" : "Custom"
           }
-        },
-        "fi" : {
+        }
+      }
+    },
+    "config.virtualDesktop.height" : {
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avaa Wine konfiguraatio"
+            "value" : "Height"
           }
-        },
-        "fr" : {
+        }
+      }
+    },
+    "config.virtualDesktop.resolution" : {
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir la configuration de Wine"
+            "value" : "Resolution"
           }
-        },
-        "it" : {
+        }
+      }
+    },
+    "config.virtualDesktop.width" : {
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri configurazione Wine"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wine 設定を開く"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wine 설정 열기"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Wine Configuratie"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otwórz konfigurację Wine"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir Configuração do Wine"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir Configuração do Wine"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deschide Configurarea Wine"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Открыть конфигурацию Wine"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wine Yapılandırmasını Aç"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Відкрити налаштування Wine"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mở cài đặt Wine"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打开 Wine 配置"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "開啟Wine設定"
+            "value" : "Width"
           }
         }
       }
@@ -7457,6 +8071,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Windows 版本"
+          }
+        }
+      }
+    },
+    "config.winecfg" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح تكوين Wine"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít konfiguraci Wine"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åben Wine Konfiguration"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne die Wine-Konfiguration"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Wine Configuration"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir configuración de Wine"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa Wine konfiguraatio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir la configuration de Wine"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri configurazione Wine"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wine 設定を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wine 설정 열기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Wine Configuratie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz konfigurację Wine"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Configuração do Wine"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Configuração do Wine"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deschide Configurarea Wine"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть конфигурацию Wine"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wine Yapılandırmasını Aç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити налаштування Wine"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở cài đặt Wine"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Wine 配置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟Wine設定"
           }
         }
       }
@@ -8001,6 +8751,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "DPI 設定"
+          }
+        }
+      }
+    },
+    "create.architecture" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Architecture:"
+          }
+        }
+      }
+    },
+    "create.architecture.win32Unsupported" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The active Wine engine does not support pure 32-bit bottles."
           }
         }
       }
@@ -8957,12 +9727,6 @@
         }
       }
     },
-    "DirectX translation layer for macOS" : {
-
-    },
-    "Downloading DXVK" : {
-
-    },
     "environment.add" : {
       "localizations" : {
         "ar" : {
@@ -9235,13 +9999,11 @@
         }
       }
     },
-    "Failed to fetch DXVK release info." : {
-
-    },
-    "Failed to fetch Wine release info." : {
-
+    "global default" : {
+      "comment" : "Ends “Use …”, the button that confirms a Wine engine change"
     },
     "help.discord" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9791,9 +10553,6 @@
         }
       }
     },
-    "Installing DXVK" : {
-
-    },
     "kill.bottles" : {
       "localizations" : {
         "ar" : {
@@ -10204,6 +10963,7 @@
       }
     },
     "main.createFirst" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14287,9 +15047,6 @@
         }
       }
     },
-    "Run History" : {
-
-    },
     "run.bottle" : {
       "localizations" : {
         "ar" : {
@@ -14561,9 +15318,6 @@
           }
         }
       }
-    },
-    "Setting up DirectX translation" : {
-
     },
     "settings.general" : {
       "localizations" : {
@@ -16741,686 +17495,6 @@
         }
       }
     },
-    "setup.subtitle" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إدارة التبعيات المطلوبة لـRum."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spravovat požadované závislosti Rum."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Administrer Rum's nødvendige afhængigheder."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verwalte Rums erforderliche Abhängigkeiten."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manage Rum's required dependencies."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Administre las dependencias requeridas de Rum."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hallitse Rumn tarvittavia riippuvuuksia."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gérer les dépendances requises de Rum."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gestisci le dipendenze richieste da Rum."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rum に必要な依存関係を管理します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rum의 필수 의존성 관리하기."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beheer Rum's vereiste dependencies."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zarządzaj wymaganymi zależnościami Rum."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gerir as dependências necessárias do Rum."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gerencie dependências necessárias do Rum."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gestionează dependențele cerute de Rum."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Управление требуемыми зависимостями Rum."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rum'nin gerekli yazılımlarını düzenle."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Керування необхідними залежностями Rum."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quản lý những tệp quan trọng của Rum."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "管理 Rum 所需依赖"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "管理Rum需要的相依性套件"
-          }
-        }
-      }
-    },
-    "setup.title" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إعداد التبعيات"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nastavení závislostí"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opsætning af afhængigheder"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abhängigkeitseinstellungen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dependencies Setup"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configuración de dependencias"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Riippuvuuksien valmistelu"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configuration des dépendances"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configurazione delle dipendenze"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "依存関係のセットアップ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "의존성 설정"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beheer dependencies"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Konfiguracja zależności"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configuração de dependências"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configuração das Dependências"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configurare Dependențe"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Установка зависимостей"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gerekli Yazılımların Kurulumu"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Встановлення залежностей"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cài đặt những tệp quan trọng"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "依赖项设置"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "相依性管理"
-          }
-        }
-      }
-    },
-    "setup.uninstall" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إلغاء التثبيت"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odinstalování"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afinstaller"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deinstallieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uninstall"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desinstalar"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poista asennus"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Désinstaller"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Disinstalla"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アンインストール"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "제거"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deïnstalleren"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odinstaluj"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desinstalar"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remover"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dezinstalează"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Удалить"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kaldır"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Видалити"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gỡ cài đặt"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "卸载"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "解除安裝"
-          }
-        }
-      }
-    },
-    "setup.welcome" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مرحبا بكم في Rum"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vítejte ve Rum"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Velkommen til Rum"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Willkommen zu Rum"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Welcome to Rum"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bienvenido a Rum"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tervetuloa käyttämään Rumä"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bienvenue sur Rum"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Benvenuto su Rum"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rum へようこそ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rum에 오신 것을 환영합니다"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Welkom bij Rum"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Witaj w Rum"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bem-vindo ao Rum"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bem-vindo ao Rum"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bine ați venit la Rum"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Добро пожаловать в Rum"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rum'ye Hoşgeldiniz"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ласкаво просимо до Rum"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chào mừng đến với Rum"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "欢迎使用 Rum"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "歡迎使用 Rum"
-          }
-        }
-      }
-    },
-    "setup.welcome.subtitle" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "دعونا نحصل على الإعداد. لن يستغرق هذا دقيقة."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pojďme to nastavit. Nedube to trvat ani minutu."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lad os få dig sat op. Dette vil ikke tage et minut."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lass uns mit der Einrichtung beginnen. Dies dauert keine Minute."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let's get you set up. This won't take a minute."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vamos a configurar. Solo tomará un minuto."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Valmistellaan perusominaisuudet. Tämä vie vain hetken."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mettons-nous en place. Cela ne prendra qu'un instant."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Creiamo la tua configurazione. Ci vorrà meno di un minuto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "セットアップをしましょう。1分以内に終わります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "설정하는 것을 도와드리겠습니다. 얼마 걸리지 않을 거예요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laten we ervoor zorgen dat alles klaarstaat. Dit duurt een ogenblik."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przygotujmy się. To nie potrwa długo."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vamos preparar as coisas para você. Isso não vai demorar."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vamos prepará-lo. Isto não irá demorar um minuto."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hai să începem! Nu va lua mult."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Производится первоначальная настройка. Это займёт не больше минуты."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hadi seni hazırlayalım. Bu çok da uzun sürmeyecek."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Давайте все налаштуємо, це не займе багато часу."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cùng giúp bạn thiết lập. Điều này sẽ không mất đến một phút."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "让我们帮您安装好，这不会用很长时间。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "讓我們為你完成設置。此步驟不會花上一分鐘時間。"
-          }
-        }
-      }
-    },
     "setup.rumwine.download" : {
       "localizations" : {
         "ar" : {
@@ -18237,6 +18311,687 @@
         }
       }
     },
+    "setup.subtitle" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إدارة التبعيات المطلوبة لـRum."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spravovat požadované závislosti Rum."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administrer Rum's nødvendige afhængigheder."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwalte Rums erforderliche Abhängigkeiten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage Rum's required dependencies."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administre las dependencias requeridas de Rum."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hallitse Rumn tarvittavia riippuvuuksia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gérer les dépendances requises de Rum."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestisci le dipendenze richieste da Rum."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rum に必要な依存関係を管理します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rum의 필수 의존성 관리하기."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beheer Rum's vereiste dependencies."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zarządzaj wymaganymi zależnościami Rum."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerir as dependências necessárias do Rum."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerencie dependências necessárias do Rum."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestionează dependențele cerute de Rum."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Управление требуемыми зависимостями Rum."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rum'nin gerekli yazılımlarını düzenle."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Керування необхідними залежностями Rum."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quản lý những tệp quan trọng của Rum."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理 Rum 所需依赖"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理Rum需要的相依性套件"
+          }
+        }
+      }
+    },
+    "setup.title" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعداد التبعيات"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavení závislostí"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opsætning af afhængigheder"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abhängigkeitseinstellungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dependencies Setup"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuración de dependencias"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riippuvuuksien valmistelu"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuration des dépendances"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurazione delle dipendenze"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依存関係のセットアップ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "의존성 설정"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beheer dependencies"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfiguracja zależności"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuração de dependências"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuração das Dependências"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurare Dependențe"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установка зависимостей"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerekli Yazılımların Kurulumu"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Встановлення залежностей"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt những tệp quan trọng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依赖项设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相依性管理"
+          }
+        }
+      }
+    },
+    "setup.uninstall" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء التثبيت"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odinstalování"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afinstaller"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deinstallieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uninstall"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desinstalar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poista asennus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désinstaller"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disinstalla"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アンインストール"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제거"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deïnstalleren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odinstaluj"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desinstalar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dezinstalează"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldır"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видалити"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gỡ cài đặt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卸载"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解除安裝"
+          }
+        }
+      }
+    },
+    "setup.welcome" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مرحبا بكم في Rum"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vítejte ve Rum"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velkommen til Rum"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Willkommen zu Rum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome to Rum"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bienvenido a Rum"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tervetuloa käyttämään Rumä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bienvenue sur Rum"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benvenuto su Rum"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rum へようこそ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rum에 오신 것을 환영합니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welkom bij Rum"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Witaj w Rum"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bem-vindo ao Rum"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bem-vindo ao Rum"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bine ați venit la Rum"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добро пожаловать в Rum"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rum'ye Hoşgeldiniz"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ласкаво просимо до Rum"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chào mừng đến với Rum"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "欢迎使用 Rum"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歡迎使用 Rum"
+          }
+        }
+      }
+    },
+    "setup.welcome.subtitle" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دعونا نحصل على الإعداد. لن يستغرق هذا دقيقة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pojďme to nastavit. Nedube to trvat ani minutu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lad os få dig sat op. Dette vil ikke tage et minut."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lass uns mit der Einrichtung beginnen. Dies dauert keine Minute."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let's get you set up. This won't take a minute."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vamos a configurar. Solo tomará un minuto."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valmistellaan perusominaisuudet. Tämä vie vain hetken."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettons-nous en place. Cela ne prendra qu'un instant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creiamo la tua configurazione. Ci vorrà meno di un minuto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セットアップをしましょう。1分以内に終わります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정하는 것을 도와드리겠습니다. 얼마 걸리지 않을 거예요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laten we ervoor zorgen dat alles klaarstaat. Dit duurt een ogenblik."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przygotujmy się. To nie potrwa długo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vamos preparar as coisas para você. Isso não vai demorar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vamos prepará-lo. Isto não irá demorar um minuto."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai să începem! Nu va lua mult."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Производится первоначальная настройка. Это займёт не больше минуты."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hadi seni hazırlayalım. Bu çok da uzun sürmeyecek."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Давайте все налаштуємо, це не займе багато часу."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cùng giúp bạn thiết lập. Điều này sẽ không mất đến một phút."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让我们帮您安装好，这不会用很长时间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓我們為你完成設置。此步驟不會花上一分鐘時間。"
+          }
+        }
+      }
+    },
     "showAlertOnFirstLaunch.button.dontMove" : {
       "localizations" : {
         "ar" : {
@@ -18782,6 +19537,7 @@
       }
     },
     "tab.config" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19193,6 +19949,9 @@
         }
       }
     },
+    "unknown" : {
+      "comment" : "An unknown Wine version"
+    },
     "update.available.message" : {
 
     },
@@ -19206,12 +19965,6 @@
 
     },
     "update.error.title" : {
-
-    },
-    "update.uptodate.message %@" : {
-
-    },
-    "update.uptodate.title" : {
 
     },
     "update.rumwine.description" : {
@@ -19621,6 +20374,12 @@
           }
         }
       }
+    },
+    "update.uptodate.message %@" : {
+
+    },
+    "update.uptodate.title" : {
+
     },
     "wine.clearShaderCaches" : {
       "localizations" : {
@@ -20852,39 +21611,6 @@
         }
       }
     },
-    "winetricks.unavailable.info" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rum couldn't download the winetricks list. Check your internet connection and try again."
-          }
-        }
-      }
-    },
-    "winetricks.unavailable.retry" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Try Again"
-          }
-        }
-      }
-    },
-    "winetricks.unavailable.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Winetricks Unavailable"
-          }
-        }
-      }
-    },
     "winetricks.title" : {
       "localizations" : {
         "ar" : {
@@ -21020,6 +21746,42 @@
           }
         }
       }
+    },
+    "winetricks.unavailable.info" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rum couldn't download the winetricks list. Check your internet connection and try again."
+          }
+        }
+      }
+    },
+    "winetricks.unavailable.retry" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        }
+      }
+    },
+    "winetricks.unavailable.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winetricks Unavailable"
+          }
+        }
+      }
+    },
+    "· %@" : {
+
     }
   },
   "version" : "1.0"

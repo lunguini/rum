@@ -25,6 +25,14 @@ enum LibrarySort: String, CaseIterable {
     case name = "Name"
     case recent = "Recently Played"
     case added = "Recently Added"
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .name: "Name"
+        case .recent: "Recently Played"
+        case .added: "Recently Added"
+        }
+    }
 }
 
 // MARK: - Data
@@ -256,7 +264,7 @@ extension LibraryView {
         choose(allowing: [UTType.exe,
                           UTType(exportedAs: "com.microsoft.msi-installer"),
                           UTType(exportedAs: "com.microsoft.bat")],
-               message: String(format: "Choose a program to run in “%@”", bottle.settings.name)) { url in
+               message: String(localized: "Choose a program to run in “\(bottle.settings.name)”")) { url in
             run(url, in: bottle)
         }
     }
@@ -265,7 +273,7 @@ extension LibraryView {
     func chooseAndAdd() {
         guard let bottle = defaultBottle else { return }
         choose(allowing: [UTType.exe, UTType(exportedAs: "com.microsoft.bat")],
-               message: "Choose a game or app to add to your Library") { url in
+               message: String(localized: "Choose a game or app to add to your Library")) { url in
             pin(url, name: url.deletingPathExtension().lastPathComponent, in: bottle)
         }
     }
@@ -305,7 +313,9 @@ extension LibraryView {
 
     func createDefaultBottle() {
         let location = UserDefaults.standard.url(forKey: "defaultBottleLocation") ?? BottleData.defaultBottleDir
-        defaultBottleURL = bottleVM.createNewBottle(bottleName: "Default",
+        let name = String(localized: "Default",
+                              comment: "The default bottle’s name, or the global Wine engine")
+        defaultBottleURL = bottleVM.createNewBottle(bottleName: name,
                                                     winVersion: .win10,
                                                     architecture: .win64,
                                                     bottleURL: location)

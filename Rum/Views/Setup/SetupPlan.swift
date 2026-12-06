@@ -32,8 +32,8 @@ struct SetupPlan: Hashable {
 
         var title: String {
             switch self {
-            case .sikarugir: "Sikarugir (recommended)"
-            case .gcenx: "Gcenx Wine"
+            case .sikarugir: String(localized: "Sikarugir (recommended)", comment: "A Wine engine choice in setup")
+            case .gcenx: String(localized: "Gcenx Wine", comment: "A Wine engine choice in setup")
             case .external(let choice): choice.name
             }
         }

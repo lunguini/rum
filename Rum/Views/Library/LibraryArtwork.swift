@@ -175,7 +175,7 @@ struct ArtworkPickerSheet: View {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.image]
         panel.allowsMultipleSelection = false
-        panel.message = "Choose a cover image. Portrait images (2:3) look best."
+        panel.message = String(localized: "Choose a cover image. Portrait images (2:3) look best.")
         panel.begin { response in
             guard response == .OK, let imageURL = panel.url else { return }
             Task { @MainActor in
