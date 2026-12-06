@@ -891,7 +891,7 @@
 				INFOPLIST_KEY_NSDownloadsFolderUsageDescription = "Rum needs access to run Windows programs stored in your Downloads folder.";
 				INFOPLIST_KEY_NSNetworkVolumesUsageDescription = "Rum needs access to run Windows programs stored on network volumes.";
 				INFOPLIST_KEY_NSRemovableVolumesUsageDescription = "Rum needs access to run Windows programs stored on removable drives.";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © Rum";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Lunguini. Based on Whisky, © Isaac Marovitz.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "A Windows application is trying to access the microphone.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -937,7 +937,7 @@
 				INFOPLIST_KEY_NSDownloadsFolderUsageDescription = "Rum needs access to run Windows programs stored in your Downloads folder.";
 				INFOPLIST_KEY_NSNetworkVolumesUsageDescription = "Rum needs access to run Windows programs stored on network volumes.";
 				INFOPLIST_KEY_NSRemovableVolumesUsageDescription = "Rum needs access to run Windows programs stored on removable drives.";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © Rum";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Lunguini. Based on Whisky, © Isaac Marovitz.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "A Windows application is trying to access the microphone.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
