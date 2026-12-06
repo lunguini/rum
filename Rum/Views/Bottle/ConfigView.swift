@@ -121,18 +121,18 @@ struct ConfigView: View {
                     }
                 }
             }
-        }
-        RuntimeSettingsView(
-            bottle: bottle,
-            isExpanded: $runtimeSectionExpanded
-        )
-        GraphicsSettingsView(
-            bottle: bottle,
-            isExpanded: $dxvkSectionExpanded
-        )
-        Section("config.title.metal", isExpanded: $metalSectionExpanded) {
-            Toggle(isOn: $bottle.settings.metalHud) {
-                Text("config.metalHud")
+            RuntimeSettingsView(
+                bottle: bottle,
+                isExpanded: $runtimeSectionExpanded
+            )
+            GraphicsSettingsView(
+                bottle: bottle,
+                isExpanded: $dxvkSectionExpanded
+            )
+            Section("config.title.metal", isExpanded: $metalSectionExpanded) {
+                Toggle(isOn: $bottle.settings.metalHud) {
+                    Text("config.metalHud")
+                }
                 Toggle(isOn: $bottle.settings.metalTrace) {
                     Text("config.metalTrace")
                     Text("config.metalTrace.info")
