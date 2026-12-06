@@ -29,9 +29,14 @@ extension RumWineInstaller {
         sikarugirTemplateFrameworksURL(in: defaultSikarugirWrapperFolder)
     }
 
+    /// Rum's own copy of the template, else the Sikarugir app's. Only Rum's real library falls back
+    /// to the Sikarugir app, so a library elsewhere (a test's) never picks up this Mac's files.
     static func sikarugirTemplateFrameworksURL(for libraryFolder: URL) -> URL? {
         if let managed = managedSikarugirTemplateFrameworksURL(in: libraryFolder) {
             return managed
+        }
+        guard libraryFolder.standardizedFileURL == RumWineInstaller.libraryFolder.standardizedFileURL else {
+            return nil
         }
         return sikarugirTemplateFrameworksURL()
     }
