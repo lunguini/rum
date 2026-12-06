@@ -349,7 +349,7 @@ struct WineManagerView: View {
         errorMessage = nil
         Task {
             do {
-                let (tarball, _) = try await URLSession.shared.download(from: release.downloadURL)
+                let tarball = try await RumWineInstaller.downloadVerified(release)
                 // Install without activating — the row's "Activate" button routes through
                 // run(version:), which kills bottles before swapping the active symlink.
                 if release.kind == .sikarugir {

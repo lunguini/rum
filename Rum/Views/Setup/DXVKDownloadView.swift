@@ -23,11 +23,8 @@ struct DXVKDownloadView: View {
     @State private var fractionProgress: Double = 0
     @State private var completedBytes: Int64 = 0
     @State private var totalBytes: Int64 = 0
-    @State private var downloadSpeed: Double = 0
-    @State private var downloadTask: URLSessionDownloadTask?
-    @State private var observation: NSKeyValueObservation?
-    @State private var startTime: Date?
     @State private var fetchFailed: Bool = false
+    @State private var downloadError: String?
     @Binding var tarLocation: URL
     @Binding var path: [SetupStage]
 
@@ -48,6 +45,12 @@ struct DXVKDownloadView: View {
                             .foregroundStyle(.red)
                         Text("Failed to fetch DXVK release info.")
                             .font(.subheadline)
+                        if let downloadError {
+                            Text(downloadError)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                        }
                     }
                 } else {
                     VStack {
@@ -72,40 +75,30 @@ struct DXVKDownloadView: View {
         .frame(width: 400, height: 200)
         .onAppear {
             Task {
-                guard let url = await RumWineInstaller.fetchLatestDXVKRelease() else {
+                guard let asset = await RumWineInstaller.fetchLatestDXVKRelease(),
+                      let url = asset.downloadURL else {
                     fetchFailed = true
                     return
                 }
 
-                downloadTask = URLSession(configuration: .ephemeral)
-                    .downloadTask(with: url) { url, _, _ in
-                    Task.detached {
-                        await MainActor.run {
-                            if let url = url {
-                                tarLocation = url
-                                path.append(.dxvkInstall)
-                            }
+                do {
+                    tarLocation = try await RumWineInstaller.downloadVerified(
+                        from: url,
+                        sha256: asset.sha256,
+                        name: asset.name,
+                        session: URLSession(configuration: .ephemeral)
+                    ) { received, expected in
+                        Task { @MainActor in
+                            totalBytes = expected
+                            completedBytes = received
+                            fractionProgress = Double(received) / Double(expected)
                         }
                     }
+                    path.append(.dxvkInstall)
+                } catch {
+                    downloadError = error.localizedDescription
+                    fetchFailed = true
                 }
-                observation = downloadTask?.observe(\.countOfBytesReceived) { task, _ in
-                    Task {
-                        await MainActor.run {
-                            let currentTime = Date()
-                            let elapsed = currentTime.timeIntervalSince(
-                                startTime ?? currentTime
-                            )
-                            if completedBytes > 0 {
-                                downloadSpeed = Double(completedBytes) / elapsed
-                            }
-                            totalBytes = task.countOfBytesExpectedToReceive
-                            completedBytes = task.countOfBytesReceived
-                            fractionProgress = Double(completedBytes) / Double(totalBytes)
-                        }
-                    }
-                }
-                startTime = Date()
-                downloadTask?.resume()
             }
         }
     }

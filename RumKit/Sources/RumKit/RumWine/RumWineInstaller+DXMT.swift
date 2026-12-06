@@ -23,14 +23,17 @@ public struct DXMTRelease: Identifiable, Equatable, Sendable {
     public let downloadURL: URL
     public let assetName: String
     public let size: Int
+    /// The SHA-256 GitHub publishes for the asset; nil when it has none.
+    public let sha256: String?
 
     public var id: String { version }
 
-    public init(version: String, downloadURL: URL, assetName: String, size: Int) {
+    public init(version: String, downloadURL: URL, assetName: String, size: Int, sha256: String? = nil) {
         self.version = version
         self.downloadURL = downloadURL
         self.assetName = assetName
         self.size = size
+        self.sha256 = sha256
     }
 }
 
@@ -72,7 +75,8 @@ extension RumWineInstaller {
             version: release.tagName,
             downloadURL: downloadURL,
             assetName: asset.name,
-            size: asset.size
+            size: asset.size,
+            sha256: asset.sha256
         )
     }
 

@@ -98,7 +98,7 @@ struct DXMTRuntimeSection: View {
         errorMessage = nil
         Task { @MainActor in
             do {
-                let (tarball, _) = try await URLSession.shared.download(from: release.downloadURL)
+                let tarball = try await RumWineInstaller.downloadVerified(release)
                 await RumApp.killBottlesAndWait()
                 try await RumWineInstaller.installDXMT(from: tarball, version: release.version)
                 await load()

@@ -143,10 +143,10 @@ struct SetupInstallView: View {
     }
 
     private func installDXVK() async throws {
-        guard let url = await RumWineInstaller.fetchLatestDXVKRelease() else {
+        guard let asset = await RumWineInstaller.fetchLatestDXVKRelease(), let url = asset.downloadURL else {
             throw SetupError("Couldn't find a DXVK download. You can install it later from Settings.")
         }
-        let (tarball, _) = try await URLSession.shared.download(from: url)
+        let tarball = try await RumWineInstaller.downloadVerified(from: url, sha256: asset.sha256, name: asset.name)
         await Task.detached { RumWineInstaller.installDXVK(from: tarball) }.value
         guard RumWineInstaller.isDXVKInstalled() else { throw SetupError("DXVK could not be installed.") }
     }
@@ -159,7 +159,7 @@ struct SetupInstallView: View {
         guard let release = await RumWineInstaller.fetchLatestDXMTRelease() else {
             throw SetupError("Couldn't find a DXMT download. You can install it later from the Wine manager.")
         }
-        let (tarball, _) = try await URLSession.shared.download(from: release.downloadURL)
+        let tarball = try await RumWineInstaller.downloadVerified(release)
         try await RumWineInstaller.installDXMT(from: tarball, version: release.version)
         return .done
     }
@@ -172,7 +172,7 @@ struct SetupInstallView: View {
             guard let release = await RumWineInstaller.fetchLatestRelease() else {
                 throw SetupError("Couldn't reach the Wine download list. Check your connection and try again.")
             }
-            let (tarball, _) = try await URLSession.shared.download(from: release.downloadURL)
+            let tarball = try await RumWineInstaller.downloadVerified(release)
             try await RumWineInstaller.install(from: tarball, version: release.version, activate: false)
             let id = WineEngine.managedID(kind: .gcenx, version: release.version)
             guard await RumWineInstaller.engineStarts(id) else {
@@ -207,7 +207,7 @@ struct SetupInstallView: View {
         }.prefix(3)
 
         for release in candidates {
-            let (tarball, _) = try await URLSession.shared.download(from: release.downloadURL)
+            let tarball = try await RumWineInstaller.downloadVerified(release)
             try await RumWineInstaller.installSikarugirEngine(from: tarball, version: release.version, activate: false)
             if await RumWineInstaller.engineStarts(release.id) {
                 try RumWineInstaller.activateWineEngine(release.id)

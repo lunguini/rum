@@ -24,10 +24,9 @@ struct RumWineDownloadView: View {
     @State private var completedBytes: Int64 = 0
     @State private var totalBytes: Int64 = 0
     @State private var downloadSpeed: Double = 0
-    @State private var downloadTask: URLSessionDownloadTask?
-    @State private var observation: NSKeyValueObservation?
     @State private var startTime: Date?
     @State private var fetchFailed: Bool = false
+    @State private var downloadError: String?
     @Binding var tarLocation: URL
     @Binding var wineVersion: String
     @Binding var path: [SetupStage]
@@ -48,6 +47,12 @@ struct RumWineDownloadView: View {
                             .foregroundStyle(.red)
                         Text("Failed to fetch Wine release info.")
                             .font(.subheadline)
+                        if let downloadError {
+                            Text(downloadError)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                        }
                     }
                 } else {
                     VStack {
@@ -83,36 +88,31 @@ struct RumWineDownloadView: View {
                 }
 
                 wineVersion = release.version
-                let url = release.downloadURL
-
-                downloadTask = URLSession(configuration: .ephemeral).downloadTask(with: url) { url, _, _ in
-                    Task.detached {
-                        await MainActor.run {
-                            if let url = url {
-                                tarLocation = url
-                                proceed()
-                            }
-                        }
-                    }
-                }
-                observation = downloadTask?.observe(\.countOfBytesReceived) { task, _ in
-                    Task {
-                        await MainActor.run {
-                            let currentTime = Date()
-                            let elapsedTime = currentTime.timeIntervalSince(startTime ?? currentTime)
-                            if completedBytes > 0 {
-                                downloadSpeed = Double(completedBytes) / elapsedTime
-                            }
-                            totalBytes = task.countOfBytesExpectedToReceive
-                            completedBytes = task.countOfBytesReceived
-                            fractionProgress = Double(completedBytes) / Double(totalBytes)
-                        }
-                    }
-                }
                 startTime = Date()
-                downloadTask?.resume()
+                do {
+                    tarLocation = try await RumWineInstaller.downloadVerified(
+                        release,
+                        session: URLSession(configuration: .ephemeral)
+                    ) { received, expected in
+                        Task { @MainActor in updateProgress(received: received, expected: expected) }
+                    }
+                    proceed()
+                } catch {
+                    downloadError = error.localizedDescription
+                    fetchFailed = true
+                }
             }
         }
+    }
+
+    private func updateProgress(received: Int64, expected: Int64) {
+        let elapsedTime = Date().timeIntervalSince(startTime ?? Date())
+        if completedBytes > 0 {
+            downloadSpeed = Double(completedBytes) / elapsedTime
+        }
+        totalBytes = expected
+        completedBytes = received
+        fractionProgress = Double(completedBytes) / Double(totalBytes)
     }
 
     func formatBytes(bytes: Int64) -> String {

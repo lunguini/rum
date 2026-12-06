@@ -109,9 +109,8 @@ extension RumWineInstaller {
 
     /// Fetch the latest Gcenx release that has a Wine Staging asset.
     /// Falls back to wine-devel if no staging build is available.
-    public static func fetchLatestRelease() async -> (version: String, downloadURL: URL)? {
-        guard let release = await fetchAvailableWineReleases().first else { return nil }
-        return (release.version, release.downloadURL)
+    public static func fetchLatestRelease() async -> WineRelease? {
+        await fetchAvailableWineReleases().first
     }
 
     public static func fetchAvailableWineReleases() async -> [WineRelease] {
@@ -134,11 +133,15 @@ extension RumWineInstaller {
         releases.compactMap { release in
             if release.tagName.contains("-rc") { return nil }
 
+            // Builds were named `-osx64.tar.xz` until 2025 and `-macos-x64.tar.xz` since.
+            let isMacBuild = { (name: String) in
+                name.hasSuffix("-osx64.tar.xz") || name.hasSuffix("-macos-x64.tar.xz")
+            }
             let stagingAsset = release.assets.first {
-                $0.name.contains("wine-staging") && $0.name.hasSuffix("-osx64.tar.xz")
+                $0.name.contains("wine-staging") && isMacBuild($0.name)
             }
             let develAsset = release.assets.first {
-                $0.name.contains("wine-devel") && $0.name.hasSuffix("-osx64.tar.xz")
+                $0.name.contains("wine-devel") && isMacBuild($0.name)
             }
 
             guard let asset = stagingAsset ?? develAsset,
@@ -151,7 +154,8 @@ extension RumWineInstaller {
                 version: release.tagName,
                 downloadURL: downloadURL,
                 assetName: asset.name,
-                size: asset.size
+                size: asset.size,
+                sha256: asset.sha256
             )
         }
         .sorted { compareWineVersions($0.version, $1.version) == .orderedDescending }
@@ -191,7 +195,8 @@ extension RumWineInstaller {
                     version: version,
                     downloadURL: downloadURL,
                     assetName: asset.name,
-                    size: asset.size
+                    size: asset.size,
+                    sha256: asset.sha256
                 )
             }
         }

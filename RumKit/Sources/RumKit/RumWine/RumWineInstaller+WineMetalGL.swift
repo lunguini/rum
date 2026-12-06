@@ -16,7 +16,6 @@
 //  If not, see https://www.gnu.org/licenses/.
 //
 
-import CryptoKit
 import Foundation
 
 /// A WineMetalGL build Rum knows how to install.
@@ -114,7 +113,8 @@ extension RumWineInstaller {
     ) async throws {
         let release = wineMetalGLRelease
         guard let url = release.downloadURL else { throw WineMetalGLError.invalidDownloadURL }
-        let (tarball, _) = try await URLSession.shared.download(from: url)
+        // The pinned checksum is checked again when installing, which tests rely on.
+        let tarball = try await downloadVerified(from: url, sha256: release.sha256, name: release.assetName)
         defer { try? FileManager.default.removeItem(at: tarball) }
         try installWineMetalGL(from: tarball, release: release, in: libraryFolder)
     }
@@ -188,16 +188,6 @@ extension RumWineInstaller {
         return required.allSatisfy {
             FileManager.default.fileExists(atPath: root.appending(path: $0).path)
         }
-    }
-
-    private static func sha256OfFile(at url: URL) throws -> String {
-        let handle = try FileHandle(forReadingFrom: url)
-        defer { try? handle.close() }
-        var hasher = SHA256()
-        while let chunk = try handle.read(upToCount: 1 << 20), !chunk.isEmpty {
-            hasher.update(data: chunk)
-        }
-        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 }
 

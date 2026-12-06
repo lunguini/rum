@@ -32,11 +32,14 @@ public struct GcenxAsset: Codable, Sendable {
     public let name: String
     public let browserDownloadUrl: String
     public let size: Int
+    /// GitHub's checksum of the asset, `sha256:<hex>`; absent for assets uploaded before mid-2025.
+    public var digest: String?
 
     enum CodingKeys: String, CodingKey {
         case name
         case browserDownloadUrl = "browser_download_url"
         case size
+        case digest
     }
 }
 
@@ -198,8 +201,8 @@ public class RumWineInstaller {
         }
     }
 
-    /// Fetch the latest DXVK-macOS release download URL (async variant, non-builtin).
-    public static func fetchLatestDXVKRelease() async -> URL? {
+    /// Fetch the latest DXVK-macOS release asset (async variant, non-builtin).
+    public static func fetchLatestDXVKRelease() async -> GcenxAsset? {
         guard let url = URL(string: dxvkReleasesURL) else { return nil }
 
         do {
@@ -216,8 +219,8 @@ public class RumWineInstaller {
                 $0.name.hasSuffix(".tar.gz")
             }
 
-            if let asset = asset, let downloadURL = URL(string: asset.browserDownloadUrl) {
-                return downloadURL
+            if let asset, asset.downloadURL != nil {
+                return asset
             }
         } catch {
             print("Failed to fetch DXVK releases: \(error)")

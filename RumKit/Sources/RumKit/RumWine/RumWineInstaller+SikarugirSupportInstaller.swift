@@ -23,6 +23,8 @@ public struct SikarugirTemplateRelease: Identifiable, Equatable, Sendable {
     public let downloadURL: URL
     public let assetName: String
     public let size: Int
+    /// The SHA-256 GitHub publishes for the asset; nil when it has none.
+    public var sha256: String?
 
     public var id: String { version }
 }
@@ -62,7 +64,8 @@ extension RumWineInstaller {
                         version: name.replacingOccurrences(of: ".tar.xz", with: ""),
                         downloadURL: downloadURL,
                         assetName: name,
-                        size: asset.size
+                        size: asset.size,
+                        sha256: asset.sha256
                     )
                 }
             }
@@ -87,9 +90,8 @@ extension RumWineInstaller {
         // rather than settling for any template already on disk.
         let latestTemplate = await fetchLatestSikarugirTemplateRelease()
         if let latestTemplate, !hasManagedSikarugirTemplate(atLeast: latestTemplate.version, in: libraryFolder) {
-            let (templateTarball, _) = try await URLSession.shared.download(
-                from: latestTemplate.downloadURL
-            )
+            let templateTarball = try await downloadVerified(latestTemplate)
+            defer { try? FileManager.default.removeItem(at: templateTarball) }
             try await installSikarugirSupport(
                 from: templateTarball,
                 version: latestTemplate.version,

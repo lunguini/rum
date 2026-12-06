@@ -79,6 +79,8 @@ public struct WineRelease: Identifiable, Equatable, Sendable {
     public let downloadURL: URL
     public let assetName: String
     public let size: Int
+    /// The SHA-256 GitHub publishes for the asset; nil when it has none.
+    public let sha256: String?
 
     public var displayName: String {
         version.isEmpty ? kind.displayName : "\(kind.displayName) \(version)"
@@ -89,13 +91,15 @@ public struct WineRelease: Identifiable, Equatable, Sendable {
         version: String,
         downloadURL: URL,
         assetName: String,
-        size: Int
+        size: Int,
+        sha256: String? = nil
     ) {
         self.kind = kind
         self.version = version
         self.downloadURL = downloadURL
         self.assetName = assetName
         self.size = size
+        self.sha256 = sha256
     }
 }
 
