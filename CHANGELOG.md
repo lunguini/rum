@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### New Features
+
+- OpenGL up to 4.6 through WineMetalGL: choose it under a bottle's Graphics → OpenGL and Rum installs it, for games that need OpenGL 3.3 or newer. Needs a Wine 11 engine
+- When a game reports that it needs newer OpenGL, Rum says so and offers to switch the bottle to WineMetalGL and relaunch it
+- Sikarugir Wine 11 engines can be installed and used; before, every program they started exited immediately
+- Launches on Sikarugir Wine 11 are no longer stopped with "Wine failed to allocate virtual memory": the failed mapping attempts it logs at the top of the address space are harmless
+
+### Changes
+
+- Rum's bundle identifier is now `com.lunguini.rum`. Existing bottles, engines, library and settings carry over: Rum keeps using their current folders and copies its settings once. macOS may ask once whether Rum can access data from other apps, because your bottles live in the folder registered to the old identifier; choose Allow. Folder access and other privacy permissions are asked for again
+- Help menu: Support Rum links (GitHub Sponsors, Ko-fi, and Gcenx's Wine builds), Report an Issue, and the Website item opens rum.lunguini.com. The library sidebar has a Support Rum link
+- Removed the Discord link; Rum has no Discord server
+
 ### Fixes
 
 - Stop Bottle in a bottle's toolbar force-stops it, whichever Wine engine started it
