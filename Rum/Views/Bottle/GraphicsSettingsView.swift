@@ -150,6 +150,7 @@ struct OpenGLRendererRows: View {
     @State private var installedVersion: String?
     @State private var installing = false
     @State private var errorMessage: String?
+    @State private var confirmingUpdate = false
 
     var body: some View {
         Picker("OpenGL", selection: selection) {
@@ -207,9 +208,17 @@ struct OpenGLRendererRows: View {
                      + "\(RumWineInstaller.wineMetalGLRelease.version) is available.")
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("Update") { install() }
+                Button("Update") { confirmingUpdate = true }
             }
             .font(.caption)
+            .confirmationDialog(
+                "Update WineMetalGL?", isPresented: $confirmingUpdate, titleVisibility: .visible
+            ) {
+                Button("Stop Bottles and Update") { install() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text(wineMetalGLStopWarning)
+            }
         }
     }
 
@@ -255,3 +264,7 @@ struct OpenGLRendererRows: View {
         }
     }
 }
+
+/// Updating or removing WineMetalGL replaces files that running programs have loaded.
+let wineMetalGLStopWarning = "Everything running in your bottles is stopped first, "
+    + "so save your games before continuing."

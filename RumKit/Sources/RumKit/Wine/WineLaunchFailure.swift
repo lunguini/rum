@@ -37,6 +37,9 @@ public struct WineLaunchFailure: Error, Equatable, LocalizedError {
     public let message: String
     public let recoveryAdvice: String
     public let logURL: URL?
+    /// The program reported this in one of its own error dialogs, so it failed even if it ran for a
+    /// while and exited cleanly afterwards.
+    var shownInProgramDialog = false
 
     public var recoverySuggestion: String? {
         recoveryAdvice
@@ -89,12 +92,9 @@ public struct WineLaunchFailure: Error, Equatable, LocalizedError {
                 reason: .wineServerVersionMismatch,
                 message: "Wine is connected to an incompatible wineserver.",
                 recoveryAdvice: "A program from another Wine engine is still running in this bottle. "
-                    + "Use Stop Bottle in the bottle's settings, then try again.",
+                    + "Use Stop Bottle in the bottle's toolbar, then try again.",
                 logURL: logURL
             )
-        }
-        if mentionsUnsupportedOpenGL(output) {
-            return openGLVersionUnsupported(canUseWineMetalGL: true, logURL: logURL)
         }
         if containsBlockingMappingFailure(output) {
             return WineLaunchFailure(
@@ -112,7 +112,26 @@ public struct WineLaunchFailure: Error, Equatable, LocalizedError {
                 logURL: logURL
             )
         }
+        // Last, so a failure that stops Wine itself wins over the program's OpenGL complaint.
+        if let source = openGLFailureSource(in: output) {
+            var failure = openGLVersionUnsupported(canUseWineMetalGL: true, logURL: logURL)
+            failure.shownInProgramDialog = source == .dialog
+            return failure
+        }
         return nil
+    }
+
+    /// Output keeps being checked after an OpenGL hint, so a later failure that stops Wine itself,
+    /// or the program's own error dialog, can take its place.
+    var isSupersedable: Bool {
+        if case .openGLVersionUnsupported = reason { return true }
+        return false
+    }
+
+    func superseded(by newer: WineLaunchFailure?) -> WineLaunchFailure {
+        guard let newer, newer != self else { return self }
+        if !newer.isSupersedable { return newer }
+        return newer.shownInProgramDialog && !shownInProgramDialog ? newer : self
     }
 
     private static let mappingFailureMarker = "err:virtual:try_map_free_area mmap() error Cannot allocate memory"
@@ -157,9 +176,10 @@ public struct WineLaunchFailure: Error, Equatable, LocalizedError {
         if let detectedFailure, terminationStatus != 0 || runtime <= quickFailureInterval {
             return detectedFailure
         }
-        // The program said it couldn't get the OpenGL it needs, usually in a dialog the user
-        // then closed, so it may have run for a while and still exited cleanly.
-        if let detectedFailure, case .openGLVersionUnsupported = detectedFailure.reason {
+        // The program showed a dialog saying it couldn't get the OpenGL it needs; the user then
+        // closed it, so it may have run for a while and still exited cleanly. Console text alone
+        // isn't enough after a clean run: programs also log OpenGL fallbacks they recover from.
+        if let detectedFailure, detectedFailure.shownInProgramDialog {
             return detectedFailure
         }
         // A bare non-zero exit with no detected failure pattern is only worth surfacing if the

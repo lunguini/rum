@@ -58,7 +58,9 @@ extension Program {
                 let errorMessage = error.localizedDescription
                 let action = RunErrorAction(for: error)
                 DispatchQueue.main.async {
-                    self.showRunError(message: errorMessage, action: action)
+                    self.showRunError(message: errorMessage, action: action) {
+                        self.runInWine(onStarted: onStarted, onFinished: onFinished)
+                    }
                 }
             }
             DispatchQueue.main.async { self.bottle.programDidExit(programURL) }
@@ -96,7 +98,10 @@ extension Program {
         }
     }
 
-    @MainActor private func showRunError(message: String, action: RunErrorAction = .none) {
+    /// `relaunch` starts the program again the way it was started, for actions that fix the problem.
+    @MainActor private func showRunError(
+        message: String, action: RunErrorAction = .none, relaunch: (() -> Void)? = nil
+    ) {
         let alert = NSAlert()
         alert.messageText = String(localized: "alert.message")
         alert.informativeText = String(localized: "alert.info")
@@ -115,7 +120,7 @@ extension Program {
             case .privacySettings:
                 if let url = FolderAccess.privacySettingsURL { NSWorkspace.shared.open(url) }
             case .useWineMetalGL:
-                self.switchToWineMetalGLAndRelaunch()
+                self.switchToWineMetalGL(thenRelaunch: relaunch ?? { self.runInWine() })
             case .none:
                 break
             }
@@ -155,16 +160,16 @@ enum RunErrorAction {
 }
 
 extension Program {
-    /// Switch the bottle to WineMetalGL, installing it first when needed, and start the program
-    /// again.
-    @MainActor func switchToWineMetalGLAndRelaunch() {
-        bottle.settings.openGLRenderer = .wineMetalGL
+    /// Install WineMetalGL when needed, switch the bottle to it, and start the program again. The
+    /// setting only changes once WineMetalGL is in place, so a failed download changes nothing.
+    @MainActor func switchToWineMetalGL(thenRelaunch relaunch: @escaping () -> Void) {
         Task { @MainActor in
             do {
                 if !RumWineInstaller.isWineMetalGLInstalled() {
                     try await RumWineInstaller.downloadAndInstallWineMetalGL()
                 }
-                self.runInWine()
+                self.bottle.settings.openGLRenderer = .wineMetalGL
+                relaunch()
             } catch {
                 self.showRunError(message: "WineMetalGL could not be installed: \(error.localizedDescription)")
             }

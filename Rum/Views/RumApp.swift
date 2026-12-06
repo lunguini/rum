@@ -131,12 +131,17 @@ struct RumApp: App {
         await killBottles(bottles)
     }
 
+    /// All bottles at once, so quitting with several bottles fits in its time limit.
     private static func killBottles(_ bottles: [Bottle]) async {
-        for bottle in bottles {
-            do {
-                try await Wine.killBottleAndWait(bottle: bottle)
-            } catch {
-                print("Failed to kill bottle: \(error)")
+        await withTaskGroup(of: Void.self) { group in
+            for bottle in bottles {
+                group.addTask {
+                    do {
+                        try await Wine.killBottleAndWait(bottle: bottle)
+                    } catch {
+                        print("Failed to kill bottle: \(error)")
+                    }
+                }
             }
         }
     }

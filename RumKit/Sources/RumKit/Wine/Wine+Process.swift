@@ -111,12 +111,13 @@ extension Wine {
             case .started:
                 context.onStarted?()
             case .message(let message), .error(let message):
-                if detectedFailure == nil {
+                if detectedFailure?.isSupersedable ?? true {
                     tailBuffer += message
                     if tailBuffer.utf8.count > Self.failureDetectionTailByteLimit {
                         tailBuffer = String(tailBuffer.suffix(Self.failureDetectionTailByteLimit))
                     }
-                    detectedFailure = WineLaunchFailure.detect(in: tailBuffer, logURL: context.logFile.url)
+                    let found = WineLaunchFailure.detect(in: tailBuffer, logURL: context.logFile.url)
+                    detectedFailure = detectedFailure.map { $0.superseded(by: found) } ?? found
                 }
             case .terminated(let process):
                 terminationStatus = process.terminationStatus

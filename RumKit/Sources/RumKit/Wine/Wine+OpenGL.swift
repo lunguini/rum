@@ -18,6 +18,9 @@
 
 import Foundation
 
+/// Two programs launched together in one bottle must not copy the same DLLs at once.
+private let openGLSyncLock = NSLock()
+
 extension Wine {
     /// The OpenGL renderer a launch actually gets. A bottle set to WineMetalGL falls back to
     /// Apple OpenGL when the runtime is missing or the engine cannot load it, so a program that
@@ -80,15 +83,37 @@ extension Wine {
     /// engine change it needs first when its engine can't load WineMetalGL.
     static func openGLFailure(_ failure: WineLaunchFailure?, bottle: Bottle, engine: WineEngine) -> WineLaunchFailure? {
         guard let failure, case .openGLVersionUnsupported = failure.reason else { return failure }
-        if effectiveOpenGLRenderer(for: bottle.settings, engine: engine) == .wineMetalGL { return nil }
+        // Only stay quiet when WineMetalGL really is in the bottle, not merely selected.
+        let installed = (try? OpenGLRuntimeStore.load(for: bottle)) != nil
+        if installed, effectiveOpenGLRenderer(for: bottle.settings, engine: engine) == .wineMetalGL { return nil }
         let availability = RumWineInstaller.openGLRendererAvailability(.wineMetalGL, engine: engine)
-        return .openGLVersionUnsupported(canUseWineMetalGL: availability.isAvailable, logURL: failure.logURL)
+        var fitted = WineLaunchFailure.openGLVersionUnsupported(
+            canUseWineMetalGL: availability.isAvailable, logURL: failure.logURL
+        )
+        fitted.shownInProgramDialog = failure.shownInProgramDialog
+        return fitted
     }
 
-    /// Bring the bottle's OpenGL DLLs in line with its setting. Runs with the bottle's renderer
-    /// lock held and after any wineboot, like the Direct3D preparation.
+    /// `prepareOpenGLRenderer` for a launch holding the bottle's renderer lock, which it gives back
+    /// when the DLLs can't be put in place.
+    static func prepareOpenGLRendererForLaunch(
+        bottle: Bottle, engine: WineEngine, bottleBackend: GraphicsBackend
+    ) async throws {
+        do {
+            try prepareOpenGLRenderer(for: bottle, engine: engine)
+        } catch {
+            await RendererExecutionCoordinator.shared.release(bottlePath: bottle.url.path, backend: bottleBackend)
+            throw error
+        }
+    }
+
+    /// Bring the bottle's OpenGL DLLs in line with its setting. Runs on every launch, after any
+    /// wineboot; when nothing changed it only compares hashes. Programs already running keep the
+    /// DLLs they loaded, because files are replaced rather than rewritten.
     static func prepareOpenGLRenderer(for bottle: Bottle, engine: WineEngine) throws {
         let renderer = effectiveOpenGLRenderer(for: bottle.settings, engine: engine)
+        openGLSyncLock.lock()
+        defer { openGLSyncLock.unlock() }
         try OpenGLRuntimeStore.sync(
             bottle: bottle,
             renderer: renderer,

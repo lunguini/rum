@@ -34,23 +34,41 @@ extension WineLaunchFailure {
         )
     }
 
-    /// Whether the output says the program couldn't get the OpenGL version it needs. The program
-    /// reports this itself, in an error dialog (logged by Wine's `msgbox` channel) or on its
-    /// console, so Wine's own debug lines are skipped: WineD3D's OpenGL messages are about
-    /// Direct3D and WineMetalGL wouldn't help there.
-    static func mentionsUnsupportedOpenGL(_ output: String) -> Bool {
-        output.split(separator: "\n").contains { line in
-            guard isProgramMessage(line) else { return false }
-            return isOpenGLVersionFailure(line.lowercased())
-        }
+    enum OpenGLFailureSource: Equatable {
+        /// One of the program's error dialogs, logged by Wine's `msgbox` channel.
+        case dialog
+        /// The program's console output.
+        case console
     }
 
-    private static func isProgramMessage(_ line: Substring) -> Bool {
-        if line.contains(":trace:msgbox:") { return true }
-        // Wine debug lines look like `0024:err:channel:function ...`.
-        let parts = line.split(separator: ":", maxSplits: 2, omittingEmptySubsequences: false)
-        guard parts.count == 3, parts[0].count == 4, parts[0].allSatisfy(\.isHexDigit) else { return true }
-        return !["err", "warn", "fixme", "trace"].contains(parts[1])
+    /// Where the output says the program couldn't get the OpenGL version it needs, if it does.
+    /// The program reports this itself, in an error dialog or on its console, so Wine's own debug
+    /// lines are skipped: WineD3D's OpenGL messages are about Direct3D, where WineMetalGL wouldn't
+    /// help.
+    static func openGLFailureSource(in output: String) -> OpenGLFailureSource? {
+        var source: OpenGLFailureSource?
+        for line in output.split(separator: "\n") {
+            if line.contains(":trace:msgbox:") {
+                if isOpenGLVersionFailure(line.lowercased()) { return .dialog }
+            } else if !isWineDebugLine(line), isOpenGLVersionFailure(line.lowercased()) {
+                source = .console
+            }
+        }
+        return source
+    }
+
+    /// Wine's own lines: `0024:err:channel:…`, with `+pid` (`0020:0024:…`) or `+timestamp`
+    /// (`1577688.137:0020:0024:…`) prefixes and thread ids of any length.
+    static func isWineDebugLine(_ line: Substring) -> Bool {
+        var parts = Array(line.split(separator: ":", maxSplits: 4, omittingEmptySubsequences: false))
+        if let first = parts.first, first.contains("."), first.allSatisfy({ $0.isNumber || $0 == "." }) {
+            parts.removeFirst()
+        }
+        let isID: (Substring) -> Bool = { !$0.isEmpty && $0.allSatisfy(\.isHexDigit) }
+        return [1, 2].contains { idCount in
+            parts.count > idCount && parts.prefix(idCount).allSatisfy(isID)
+                && ["err", "warn", "fixme", "trace"].contains(String(parts[idCount]))
+        }
     }
 
     private static let failureWords = [

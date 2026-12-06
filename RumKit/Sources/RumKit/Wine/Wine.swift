@@ -146,11 +146,11 @@ public class Wine {
                     try? WinePrefixStateStore.recordInitialization(for: bottle, engine: engine)
                 }
             },
-            prepare: {
-                try prepareGraphicsBackend(bottleBackend, for: bottle, engine: engine)
-                try prepareOpenGLRenderer(for: bottle, engine: engine)
-            }
+            prepare: { try prepareGraphicsBackend(bottleBackend, for: bottle, engine: engine) }
         )
+        // Outside `prepare`, which only runs for the first program in a bottle: the OpenGL choice
+        // can change while something else (a launcher, say) keeps the bottle running.
+        try await prepareOpenGLRendererForLaunch(bottle: bottle, engine: engine, bottleBackend: bottleBackend)
         let folder = url.deletingLastPathComponent()
         try await acquireProgramFolder(folder, placement: placement, backend: backend,
                                        bottle: bottle, bottleBackend: bottleBackend)
@@ -327,6 +327,8 @@ public class Wine {
     public static func killBottleAndWait(bottle: Bottle) async throws {
         // A server left by a previously selected engine won't answer this engine's wineserver.
         await stopAllWineservers(for: bottle)
+        // Nothing runs in a bottle without its wineserver.
+        guard hasWineserverSocket(forPrefix: bottle.url.path(percentEncoded: false)) else { return }
         _ = try await runWineserver(["-k"], bottle: bottle)
         _ = try await runWineserver(["-w"], bottle: bottle)
     }

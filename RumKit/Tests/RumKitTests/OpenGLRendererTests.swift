@@ -173,6 +173,22 @@ final class OpenGLRendererTests: XCTestCase {
         try assertFile(system32.appending(path: "opengl32.dll"), "hand-made")
     }
 
+    func testHandEditedFileKeepsItsBackupOnRemove() throws {
+        let fixture = try makeBottle()
+        let (bottle, system32) = (fixture.bottle, fixture.system32)
+        let engine = try makeEngine(named: "eleven", build: "wine-11.21")
+        let moduleRoot = try makeModule(in: root.appending(path: "runtime"), version: "a")
+        try write(system32.appending(path: "opengl32.dll"), "wine-opengl32-x64")
+
+        try OpenGLRuntimeStore.install(bottle: bottle, moduleRoot: moduleRoot, version: "a", engine: engine)
+        try write(system32.appending(path: "opengl32.dll"), "hand-made")
+        try OpenGLRuntimeStore.remove(bottle: bottle, engine: engine)
+
+        try assertFile(system32.appending(path: "opengl32.dll"), "hand-made")
+        let backup = system32.appending(path: "opengl32.dll").appendingPathExtension(OpenGLRuntimeStore.backupExtension)
+        try assertFile(backup, "wine-opengl32-x64")
+    }
+
     func testRemoveWithoutBackupRestoresEngineBuiltin() throws {
         let fixture = try makeBottle()
         let (bottle, system32) = (fixture.bottle, fixture.system32)

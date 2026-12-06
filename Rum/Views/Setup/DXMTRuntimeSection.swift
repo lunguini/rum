@@ -122,6 +122,8 @@ struct WineMetalGLRuntimeSection: View {
     @State private var installedVersion: String?
     @State private var working = false
     @State private var errorMessage: String?
+    /// The update or removal waiting for confirmation: true installs, false removes.
+    @State private var pendingInstall: Bool?
 
     private let release = RumWineInstaller.wineMetalGLRelease
 
@@ -144,9 +146,9 @@ struct WineMetalGLRuntimeSection: View {
                     Text("Installed \(installedVersion)")
                         .foregroundStyle(.secondary)
                     if installedVersion != release.version {
-                        Button("Update to \(release.version)") { run(install: true) }
+                        Button("Update to \(release.version)") { pendingInstall = true }
                     }
-                    Button("Remove") { run(install: false) }
+                    Button("Remove") { pendingInstall = false }
                 } else {
                     Button("Install") { run(install: true) }
                 }
@@ -159,6 +161,19 @@ struct WineMetalGLRuntimeSection: View {
             )
         }
         .onAppear { installedVersion = RumWineInstaller.installedWineMetalGLVersion() }
+        .confirmationDialog(
+            pendingInstall == true ? "Update WineMetalGL?" : "Remove WineMetalGL?",
+            isPresented: Binding(get: { pendingInstall != nil }, set: { if !$0 { pendingInstall = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button(pendingInstall == true ? "Stop Bottles and Update" : "Stop Bottles and Remove",
+                   role: pendingInstall == true ? nil : .destructive) {
+                if let install = pendingInstall { run(install: install) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(wineMetalGLStopWarning)
+        }
         .alert("WineMetalGL", isPresented: Binding(
             get: { errorMessage != nil },
             set: { if !$0 { errorMessage = nil } }

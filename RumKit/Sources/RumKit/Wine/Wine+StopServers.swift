@@ -28,12 +28,14 @@ extension Wine {
     /// didn't start it just fail quietly.
     public static func stopAllWineservers(for bottle: Bottle) async {
         let prefix = bottle.url.path(percentEncoded: false)
-        let servers = Set(RumWineInstaller.installedWineEngines()
-            .filter(\.isAvailable)
-            .map(\.wineserverBinaryURL))
+        // Asking every engine costs one Rosetta process each, so only do it while a server is
+        // listening. A server whose socket was replaced is still found by PID below.
+        let servers = hasWineserverSocket(forPrefix: prefix)
+            ? Set(RumWineInstaller.installedWineEngines().filter(\.isAvailable).map(\.wineserverBinaryURL))
+            : []
         await withTaskGroup(of: Void.self) { group in
             for server in servers {
-                group.addTask { stopWineserver(server, prefix: prefix) }
+                group.addTask { await stopWineserver(server, prefix: prefix) }
             }
         }
         let orphans = wineserverPIDs(forPrefix: prefix)
@@ -46,11 +48,7 @@ extension Wine {
     /// example by a launch with another engine, `wineserver -k` can't find it any more, so look
     /// for the process by that folder instead.
     static func wineserverPIDs(forPrefix prefix: String) -> [pid_t] {
-        guard let attributes = try? FileManager.default.attributesOfItem(atPath: prefix),
-              let device = attributes[.systemNumber] as? Int,
-              let inode = attributes[.systemFileNumber] as? UInt64 else { return [] }
-        let serverDir = "/private/tmp/.wine-\(getuid())/server-"
-            + String(device, radix: 16) + "-" + String(inode, radix: 16)
+        guard let serverDir = wineserverDirectory(forPrefix: prefix) else { return [] }
 
         let lsof = Process()
         lsof.executableURL = URL(filePath: "/usr/sbin/lsof")
@@ -76,14 +74,35 @@ extension Wine {
         return pids
     }
 
-    private static func stopWineserver(_ server: URL, prefix: String) {
+    /// `/private/tmp/.wine-<uid>/server-<device>-<inode>`, where a prefix's wineserver works.
+    static func wineserverDirectory(forPrefix prefix: String) -> String? {
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: prefix),
+              let device = attributes[.systemNumber] as? Int,
+              let inode = attributes[.systemFileNumber] as? UInt64 else { return nil }
+        return "/private/tmp/.wine-\(getuid())/server-" + String(device, radix: 16) + "-" + String(inode, radix: 16)
+    }
+
+    /// Whether a wineserver is listening for the prefix. The socket exists only while one runs;
+    /// the folder and its lock file stay behind afterwards.
+    static func hasWineserverSocket(forPrefix prefix: String) -> Bool {
+        guard let directory = wineserverDirectory(forPrefix: prefix) else { return false }
+        return FileManager.default.fileExists(atPath: directory + "/socket")
+    }
+
+    /// Waits without holding a thread, so several engines can be asked at once.
+    private static func stopWineserver(_ server: URL, prefix: String) async {
         let process = Process()
         process.executableURL = server
         process.arguments = ["-k"]
         process.environment = ["WINEPREFIX": prefix, "WINEDEBUG": "-all"]
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice
-        guard (try? process.run()) != nil else { return }
-        process.waitUntilExit()
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            process.terminationHandler = { _ in continuation.resume() }
+            if (try? process.run()) == nil {
+                process.terminationHandler = nil
+                continuation.resume()
+            }
+        }
     }
 }

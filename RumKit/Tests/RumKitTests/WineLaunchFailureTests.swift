@@ -97,12 +97,45 @@ final class WineLaunchFailureTests: XCTestCase {
         XCTAssertNil(WineLaunchFailure.detect(in: output))
     }
 
-    func testOpenGLFailureIsReportedEvenAfterCleanLongRun() {
-        let failure = WineLaunchFailure.openGLVersionUnsupported(canUseWineMetalGL: true)
+    func testOpenGLDialogIsReportedEvenAfterCleanLongRun() {
+        let dialog = WineLaunchFailure.detect(in: #"0024:trace:msgbox:MSGBOX_OnInit L"OpenGL 3.3 is required""#)
+        XCTAssertEqual(dialog?.shownInProgramDialog, true)
         XCTAssertEqual(
-            WineLaunchFailure.failureToReport(detectedFailure: failure, terminationStatus: 0, runtime: 60),
-            failure
+            WineLaunchFailure.failureToReport(detectedFailure: dialog, terminationStatus: 0, runtime: 60),
+            dialog
         )
+    }
+
+    func testOpenGLConsoleTextNeedsAFailedOrQuickExit() {
+        let console = WineLaunchFailure.detect(in: "OpenGL 4.6 not available, using 4.1\n")
+        XCTAssertEqual(console?.shownInProgramDialog, false)
+        XCTAssertNil(WineLaunchFailure.failureToReport(detectedFailure: console, terminationStatus: 0, runtime: 60))
+        XCTAssertEqual(
+            WineLaunchFailure.failureToReport(detectedFailure: console, terminationStatus: 1, runtime: 60),
+            console
+        )
+    }
+
+    func testWineDebugLinesInEveryFormatAreNotProgramOutput() {
+        for line in [
+            "0024:err:wgl:create_context OpenGL 3.3 not supported",
+            "00012a:err:wgl:create_context OpenGL 3.3 not supported",
+            "0020:0024:err:wgl:create_context OpenGL 3.3 not supported",
+            "1577688.137:0020:0024:warn:wgl:create_context OpenGL 3.3 not supported"
+        ] {
+            XCTAssertNil(WineLaunchFailure.detect(in: line), line)
+        }
+    }
+
+    func testLaterWineFailureSupersedesOpenGLHint() {
+        let hint = WineLaunchFailure.openGLVersionUnsupported(canUseWineMetalGL: true)
+        let mismatch = WineLaunchFailure.detect(in: "wine client error:0: version mismatch 812/806.")
+        XCTAssertEqual(hint.superseded(by: mismatch).reason, .wineServerVersionMismatch)
+        XCTAssertEqual(mismatch?.superseded(by: hint).reason, .wineServerVersionMismatch)
+
+        var dialog = hint
+        dialog.shownInProgramDialog = true
+        XCTAssertTrue(hint.superseded(by: dialog).shownInProgramDialog)
     }
 
     func testOpenGLAdviceNamesTheEngineChangeWhenNeeded() {
@@ -173,7 +206,7 @@ final class WineLaunchFailureTests: XCTestCase {
         XCTAssertEqual(
             failure?.recoverySuggestion,
             "A program from another Wine engine is still running in this bottle. "
-                + "Use Stop Bottle in the bottle's settings, then try again."
+                + "Use Stop Bottle in the bottle's toolbar, then try again."
         )
     }
 

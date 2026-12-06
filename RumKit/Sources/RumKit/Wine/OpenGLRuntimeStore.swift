@@ -52,7 +52,7 @@ enum OpenGLRuntimeStore {
         switch renderer {
         case .wineMetalGL:
             guard let moduleRoot else {
-                throw GraphicsBackendError.unavailableOpenGL("WineMetalGL is not installed.")
+                throw GraphicsBackendError.unavailableOpenGL("it isn't installed.")
             }
             try install(bottle: bottle, moduleRoot: moduleRoot, version: version, engine: engine)
         case .apple:
@@ -114,12 +114,13 @@ enum OpenGLRuntimeStore {
         for file in state.files {
             let destination = try RendererStateStore.destinationURL(for: file.relativePath, in: bottle)
             let backup = destination.appendingPathExtension(backupExtension)
-            defer { try? FileManager.default.removeItem(at: backup) }
-            // A file that changed since Rum installed it belongs to someone else now.
+            // A file that changed since Rum installed it belongs to someone else now. Its backup
+            // stays too, as the only copy of what was there before WineMetalGL.
             guard RendererStateStore.sha256(of: destination) == file.installedSHA256 else { continue }
 
             if file.hasBackup, FileManager.default.fileExists(atPath: backup.path) {
                 try replace(destination, with: backup)
+                try? FileManager.default.removeItem(at: backup)
             } else if let builtin = engineBuiltin(for: file.relativePath, bottle: bottle, engine: engine) {
                 try replace(destination, with: builtin)
             } else {

@@ -138,8 +138,8 @@ struct RuntimeSettingsView: View {
             }
         } message: {
             Text(
-                "The selected engine will be used for this bottle on its next launch. "
-                    + "The bottle prefix is kept intact."
+                "Anything running in this bottle is stopped now, so save your game first. "
+                    + "The new engine is used from the next launch; the bottle's files are kept."
             )
         }
         .sheet(isPresented: $showingManager, onDismiss: reload) {
