@@ -11,12 +11,23 @@
 
 ### Changes
 
+- New `make translate` fills missing translations with Claude (see `scripts/translate_strings.py`)
 - Rum's bundle identifier is now `com.lunguini.rum`. Existing bottles, engines, library and settings carry over: Rum keeps using their current folders and copies its settings once. macOS may ask once whether Rum can access data from other apps, because your bottles live in the folder registered to the old identifier; choose Allow. Folder access and other privacy permissions are asked for again
 - Help menu: Support Rum links (GitHub Sponsors, Ko-fi, and Gcenx's Wine builds), Report an Issue, and the Website item opens rum.lunguini.com. The library sidebar has a Support Rum link
 - Removed the Discord link; Rum has no Discord server
 
 ### Fixes
 
+- Shift+Play (run in Terminal) works again; it always failed with an AppleScript error
+- `rum run` waits for Terminal and passes the program's arguments
+- A damaged bottle list or bottle settings file is kept as a backup instead of being overwritten, so bottles no longer disappear from Rum
+- Malformed `.exe` files can no longer crash Rum or the Quick Look thumbnail extension
+- Bottle names and folder paths can't run commands through Open in Terminal or Install Rum CLI
+- Wine, DXVK, DXMT and Sikarugir downloads are checked against GitHub's SHA-256 and HTTP status before installing
+- Wine Manager lists Gcenx engines again, after Gcenx renamed its downloads
+- Beta builds report their full version, and the update check offers newer betas
+- The Winetricks list no longer stays empty after a failed download
+- The library works with the keyboard (Tab, Space to select, Return to play) and VoiceOver
 - "Use WineMetalGL and Relaunch" works while something else runs in the bottle, keeps play time tracking, and only switches the setting once WineMetalGL is installed
 - The OpenGL hint no longer appears after a clean run because of a log line; it needs the game's own error dialog, or a failed exit
 - Stopping bottles skips idle ones and stops several at once, so quitting with several bottles no longer runs out of time
