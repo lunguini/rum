@@ -36,6 +36,8 @@ final class RendererLoaderTests: XCTestCase {
         )
         let environment = RumWineInstaller.rendererLoaderEnvironment(for: .dxmt, capabilities: capabilities)
         XCTAssertEqual(environment["WINEDLLPATH_PREPEND"], root.path)
+        // Sikarugir's Wine 11 ignores WINEDLLPATH_PREPEND and reads this one instead.
+        XCTAssertEqual(environment["WINEDLLPATH_DXMT"], root.path)
         XCTAssertEqual(environment["WINEDLLOVERRIDES"], "dxgi,d3d11,d3d10core=b")
 
         header.replaceSubrange(64..<81, with: Data(repeating: 0, count: 17))

@@ -21,24 +21,30 @@ import Foundation
 extension RumWineInstaller {
     /// Patched macOS Wine loaders search this overlay before their own builtin DLL tree.
     /// WINEDLLPATH alone is searched after that tree and cannot replace WineD3D builtins.
+    /// Older Sikarugir and CrossOver-style loaders read `WINEDLLPATH_PREPEND`; Sikarugir's Wine 11
+    /// reads one variable per renderer instead (`WINEDLLPATH_DXMT`, `WINEDLLPATH_D3DMETAL`) and
+    /// ignores the other, which made it fall back to WineD3D. Both are set; each loader reads its own.
     static func rendererLoaderEnvironment(
         for backend: GraphicsBackend,
         capabilities: WineGraphicsCapabilities?
     ) -> [String: String] {
         let root: URL?
         let modules: String
+        let rendererVariable: String
         switch backend {
         case .dxmt:
             root = capabilities?.dxmtRootURL
             modules = "dxgi,d3d11,d3d10core"
+            rendererVariable = "WINEDLLPATH_DXMT"
         case .d3dmetal:
             root = capabilities?.d3dmetalRootURL?.appending(path: "wine")
             modules = "dxgi,d3d11,d3d12"
+            rendererVariable = "WINEDLLPATH_D3DMETAL"
         case .wineD3D, .dxvk:
             return [:]
         }
         guard let root else { return [:] }
-        var result = ["WINEDLLPATH_PREPEND": root.path]
+        var result = ["WINEDLLPATH_PREPEND": root.path, rendererVariable: root.path]
         // The Wine builtin marker follows the 64-byte DOS header.
         // Native DXMT builds retain their native-first override from BottleSettings.
         if isWineBuiltinDLL(root.appending(path: "x86_64-windows/d3d11.dll")) {

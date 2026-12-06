@@ -129,13 +129,16 @@ public enum ProgramRenderer {
 
     private static let overlaySupport = OSAllocatedUnfairLock<[String: Bool]>(initialState: [:])
 
-    /// Whether the engine's loader honours `WINEDLLPATH_PREPEND`, so renderer builds can be loaded
-    /// from their own folder ahead of Wine's. Patched macOS builds mention it in ntdll.
+    /// Whether the engine's loader can load renderer builds from their own folder ahead of Wine's:
+    /// `WINEDLLPATH_PREPEND`, or the per-renderer `WINEDLLPATH_DXMT` of Sikarugir's Wine 11.
+    /// Patched macOS builds mention the variable in ntdll.
     static func supportsLoaderOverlay(_ engine: WineEngine) -> Bool {
         if let known = overlaySupport.withLock({ $0[engine.id] }) { return known }
         let ntdll = engine.wineURL.appending(path: "lib/wine/x86_64-unix/ntdll.so")
-        let supported = (try? Data(contentsOf: ntdll, options: .mappedIfSafe))?
-            .range(of: Data("WINEDLLPATH_PREPEND".utf8)) != nil
+        let data = try? Data(contentsOf: ntdll, options: .mappedIfSafe)
+        let supported = ["WINEDLLPATH_PREPEND", "WINEDLLPATH_DXMT"].contains {
+            data?.range(of: Data($0.utf8)) != nil
+        }
         overlaySupport.withLock { $0[engine.id] = supported }
         return supported
     }
