@@ -24,9 +24,14 @@ jobs:
       - name: Install SwiftLint
         run: brew install swiftlint
 
+      - name: Run RumKit tests
+        run: swift test --package-path RumKit
+
       - name: Build
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
+          # CFBundleShortVersionString stays numeric; the full version (with -beta.N) goes in
+          # RumFullVersion, which the update check and logs read.
           APP_VERSION="${VERSION%%-*}"
           xcodebuild archive \
             -scheme Rum \
@@ -35,7 +40,8 @@ jobs:
             CODE_SIGN_IDENTITY="-" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
-            MARKETING_VERSION="$APP_VERSION"
+            MARKETING_VERSION="$APP_VERSION" \
+            RUM_FULL_VERSION="$VERSION"
 
       - name: Export and Sign
         run: |
