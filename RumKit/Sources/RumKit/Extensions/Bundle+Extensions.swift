@@ -29,6 +29,19 @@ public extension Bundle {
         return Bundle.main.bundleIdentifier ?? currentRumIdentifier
     }
 
+    /// Rum's full version, pre-release label included (`2.0.0-beta.3`). Release builds keep
+    /// `CFBundleShortVersionString` numeric, so the tag's version is stored as `RumFullVersion`.
+    static var rumVersion: String {
+        rumVersion(from: Bundle.main.infoDictionary)
+    }
+
+    static func rumVersion(from info: [String: Any]?) -> String {
+        if let full = info?["RumFullVersion"] as? String, !full.isEmpty, !full.hasPrefix("$(") {
+            return full
+        }
+        return info?["CFBundleShortVersionString"] as? String ?? ""
+    }
+
     /// The folder Rum's data lives in under `~/Library/Application Support`, `Containers` and
     /// `Logs`. Installs from before the identifier change keep using their existing folders, so
     /// bottles, engines and the library stay where they are; new installs use the new identifier.

@@ -18,6 +18,7 @@
 
 import SwiftUI
 import SemanticVersion
+import RumKit
 
 struct UpdateCheckView: View {
     @State private var isChecking = false
@@ -35,9 +36,9 @@ struct UpdateCheckView: View {
 
     @MainActor
     private func checkForUpdate() async {
-        guard let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String else {
-            return
-        }
+        // The full version, so a beta build knows it is a beta and hears of the next one.
+        let currentVersion = Bundle.rumVersion
+        guard !currentVersion.isEmpty else { return }
 
         guard let (latestVersion, releaseURL) = await fetchLatestRelease() else {
             showAlert(
@@ -47,13 +48,9 @@ struct UpdateCheckView: View {
             return
         }
 
-        // Compared as versions, so 2.0.10 is newer than 2.0.9 and 2.0.0 newer than 2.0.0-beta.3.
-        let isNewer = if let latest = SemanticVersion(latestVersion), let current = SemanticVersion(currentVersion) {
-            latest > current
-        } else {
-            latestVersion.compare(currentVersion, options: .numeric) == .orderedDescending
-        }
-        if isNewer {
+        // Compared as versions: 2.0.10 is newer than 2.0.9, 2.0.0-beta.10 newer than 2.0.0-beta.2,
+        // and 2.0.0 newer than 2.0.0-beta.3.
+        if SemanticVersion.isVersion(latestVersion, newerThan: currentVersion) {
             showUpdateAvailable(latestVersion: latestVersion, releaseURL: releaseURL)
         } else {
             showAlert(
@@ -78,7 +75,7 @@ struct UpdateCheckView: View {
             return nil
         }
 
-        let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        let current = Bundle.rumVersion
         let currentMajor = current.split(separator: ".").first.map(String.init)
         let includePrereleases = current.contains("-")
 

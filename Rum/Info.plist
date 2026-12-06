@@ -53,6 +53,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>RumFullVersion</key>
+	<string>$(RUM_FULL_VERSION)</string>
 	<key>NSDownloadsFolderUsageDescription</key>
 	<string>Rum needs access to run Windows executables located in your Downloads folder.</string>
 	<key>NSDesktopFolderUsageDescription</key>

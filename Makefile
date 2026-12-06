@@ -21,6 +21,9 @@ APP_DEBUG := $(DERIVED)/Build/Products/Debug/Rum.app
 APP_RELEASE := $(DERIVED)/Build/Products/Release/Rum.app
 BIN_DEBUG := $(APP_DEBUG)/Contents/MacOS/Rum
 VERSION ?= $(or $(shell git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//'),1.1.0)
+# CFBundleShortVersionString stays numeric (2.0.0); the full tag version (2.0.0-beta.3) goes in
+# the RumFullVersion Info.plist key, which the update check and logs use. Same as Release.yml.
+VERSION_FLAGS := MARKETING_VERSION=$(firstword $(subst -, ,$(VERSION))) RUM_FULL_VERSION=$(VERSION)
 
 SHELL := /bin/bash
 XCBEAUTIFY := $(shell command -v xcbeautify)
@@ -30,11 +33,11 @@ XCBEAUTIFY := $(shell command -v xcbeautify)
 build:
 	set -o pipefail; \
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Debug \
-		-derivedDataPath $(DERIVED) MARKETING_VERSION=$(VERSION) $(PROFILE_FLAGS) build $(if $(XCBEAUTIFY),| xcbeautify,)
+		-derivedDataPath $(DERIVED) $(VERSION_FLAGS) $(PROFILE_FLAGS) build $(if $(XCBEAUTIFY),| xcbeautify,)
 
 build-release:
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release \
-		-derivedDataPath $(DERIVED) MARKETING_VERSION=$(VERSION) build
+		-derivedDataPath $(DERIVED) $(VERSION_FLAGS) build
 
 run: build
 	open -n "$(APP_DEBUG)"
