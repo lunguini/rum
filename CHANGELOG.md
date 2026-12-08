@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changes
+
+- WineMetalGL 4.6.0: shaders without `#version` that mix an int into float arithmetic now compile, as on Windows drivers, so games that ship them draw everything instead of white or missing sprites
+- The About window credits Lunguini, and Whisky's author
+
 ## 2.0.0-beta.2
 
 ### New Features

@@ -68,10 +68,10 @@ extension RumWineInstaller {
     /// opengl32 with OpenGL 1.0–4.6 implemented on Metal. Rum pins a release it has tested, with
     /// the checksum from that release's SHA256SUMS.txt, so an install is always the same bytes.
     public static let wineMetalGLRelease = WineMetalGLRelease(
-        version: "4.5.2",
-        assetName: "winemetalgl-4.5.2-x86_64.tar.gz",
-        sha256: "01509b0c19bf3b7f92ef35e2352faaa84ee242cdb8b08c7dbb42bd023b4d0423",
-        size: 9_530_327
+        version: "4.6.0",
+        assetName: "winemetalgl-4.6.0-x86_64.tar.gz",
+        sha256: "acda6c5bc75122aad0880c1bce517255a72a3ce65f1ffbfeca494e1a0cd30b44",
+        size: 9_532_499
     )
 
     /// The Wine module is built against Wine 11's unix interface and does not load in older Wines.
