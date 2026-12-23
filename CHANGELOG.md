@@ -1,11 +1,21 @@
 # Changelog
 
-## Unreleased
+## 2.0.0-beta.3
+
+### New Features
+
+- Volume per bottle and per game, changed live while they play: Volume in a bottle's toolbar, and a Volume slider in the library's details panel. macOS asks once for System Audio Recording, which Rum needs to play a program's sound at another volume; bottles and games at full volume are left alone
 
 ### Changes
 
 - WineMetalGL 4.6.0: shaders without `#version` that mix an int into float arithmetic now compile, as on Windows drivers, so games that ship them draw everything instead of white or missing sprites
 - The About window credits Lunguini, and Whisky's author
+- New `make vulkan-canary` checks that every installed Wine engine gives 32- and 64-bit programs a Vulkan device
+
+### Bug Fixes
+
+- Vulkan works again on Sikarugir engines. Sikarugir's template replaced MoltenVK with a Vulkan loader that finds no driver by itself, so programs that use Vulkan, such as Glide games through GlideVK, showed a black screen. Rum now tells the loader which driver to use, and launch logs name it
+- 32-bit programs can use Vulkan on Gcenx engines. The MoltenVK those include refuses the memory Wine needs for 32-bit programs, so Rum gives them the older one from the engine's GStreamer. 64-bit programs keep the newer one
 
 ## 2.0.0-beta.2
 
