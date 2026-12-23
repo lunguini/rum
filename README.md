@@ -162,12 +162,17 @@ make build            # Debug build
 make lint             # swiftlint --strict, required before a release
 make test             # RumKit tests
 make graphics-canary  # load DXMT/D3DMetal in throwaway prefixes (needs CrossOver)
+make vulkan-canary    # create a Vulkan device on every installed engine (needs Go)
 ```
 
 `make graphics-canary` creates disposable prefixes, stages the installed DXMT and D3DMetal
 payloads, and checks that Wine can create a D3D11 device without touching a real bottle. Set the
 `RUM_GRAPHICS_CANARY_ENABLED` repository variable to `true` to run it in CI on a self-hosted
 `macOS`/`rum-graphics` runner.
+
+`make vulkan-canary` launches a small probe through Rum on each installed Wine engine, as a 32-bit and
+a 64-bit program, in throwaway bottles and without opening a window. Run it after an engine or the
+Sikarugir template is updated: both have broken Vulkan before. `ENGINE=<id>` checks a single engine.
 
 ### Translations
 

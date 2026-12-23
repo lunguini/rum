@@ -128,7 +128,9 @@ public class Wine {
         try validateGraphicsBackend(backend, for: bottle, engine: engine)
         let placement = try programRendererPlacement(for: backend, bottle: bottle, programURL: url, engine: engine)
         let launchEnvironment = programLaunchEnvironment(
-            for: bottle, engine: engine, backend: backend, placement: placement, environment: environment
+            for: bottle, engine: engine, backend: backend, placement: placement,
+            environment: RumWineInstaller.vulkanEnvironment(forProgramAt: url, engine: engine)
+                .merging(environment) { $1 }
         )
         try await prepareLaunchResources(
             bottlePath: bottle.url.path(percentEncoded: false),

@@ -47,9 +47,18 @@ public extension Bundle {
     /// bottles, engines and the library stay where they are; new installs use the new identifier.
     /// Decided once per process, so it can't change while Rum runs.
     static let rumDataFolderName: String = dataFolderName(
-        for: rumBundleIdentifier,
+        for: dataIdentifier(
+            for: rumBundleIdentifier, override: ProcessInfo.processInfo.environment["RUM_CANARY_IDENTIFIER"]
+        ),
         library: FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library")
     )
+
+    /// Live checks run by the test runner need the engines Rum installed, and name Rum's identifier
+    /// in RUM_CANARY_IDENTIFIER. Rum itself ignores it.
+    static func dataIdentifier(for identifier: String, override: String?) -> String {
+        guard let override, legacyIdentifier(for: identifier) == nil else { return identifier }
+        return override
+    }
 
     /// Only Rum's own identifiers (including `.profile.<name>` builds) map to the legacy folders;
     /// anything else, such as the test runner, keeps its own identifier.

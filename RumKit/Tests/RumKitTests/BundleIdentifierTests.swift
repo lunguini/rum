@@ -73,4 +73,11 @@ final class BundleIdentifierTests: XCTestCase {
             ?? Bundle.rumKit.urls(forResourcesWithExtension: "strings", subdirectory: nil)?.first
             ?? Bundle.rumKit.urls(forResourcesWithExtension: "lproj", subdirectory: nil)?.first)
     }
+
+    func testOnlyTheTestRunnerCanBorrowRumsData() {
+        let rum = "com.lunguini.rum", runner = "com.apple.dt.xctest.tool"
+        XCTAssertEqual(Bundle.dataIdentifier(for: runner, override: rum), rum)
+        XCTAssertEqual(Bundle.dataIdentifier(for: runner, override: nil), runner)
+        XCTAssertEqual(Bundle.dataIdentifier(for: rum, override: "com.example.other"), rum)
+    }
 }

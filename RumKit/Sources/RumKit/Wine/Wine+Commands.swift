@@ -27,7 +27,12 @@ extension Wine {
         at url: URL, bottle: Bottle, args: [String], environment: [String: String],
         graphicsBackend: GraphicsBackend? = nil
     ) -> String {
-        let env = constructWineEnvironment(for: bottle, environment: environment, graphicsBackend: graphicsBackend)
+        let engine = try? RumWineInstaller.wineEngine(for: bottle.settings.wineEngineID)
+        let vulkan = engine.map { RumWineInstaller.vulkanEnvironment(forProgramAt: url, engine: $0) } ?? [:]
+        let env = constructWineEnvironment(
+            for: bottle, environment: vulkan.merging(environment) { $1 }, engine: engine,
+            graphicsBackend: graphicsBackend
+        )
         let assignments = env.sorted(by: { $0.key < $1.key })
             .filter { isShellVariableName($0.key) }
             .map { "\($0.key)=\($0.value.shellQuoted)" }

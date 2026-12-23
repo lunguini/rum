@@ -28,7 +28,7 @@ VERSION_FLAGS := MARKETING_VERSION=$(firstword $(subst -, ,$(VERSION))) RUM_FULL
 SHELL := /bin/bash
 XCBEAUTIFY := $(shell command -v xcbeautify)
 
-.PHONY: build build-release run debug lint test graphics-canary clean kill site profiles profile-reset strings translate
+.PHONY: build build-release run debug lint test graphics-canary vulkan-canary clean kill site profiles profile-reset strings translate
 
 build:
 	set -o pipefail; \
@@ -42,7 +42,9 @@ build-release:
 run: build
 	open -n "$(APP_DEBUG)"
 
-# Launch attached so print/NSLog goes to the terminal. Ctrl-C to quit.
+# Launch attached so print/NSLog goes to the terminal. Ctrl-C to quit. macOS then treats the
+# terminal as responsible for Rum: permission prompts (such as System Audio Recording, for volume)
+# are asked of the terminal and usually refused silently. Use `make run` to test those.
 debug: build
 	$(BIN_DEBUG)
 
@@ -54,6 +56,17 @@ test:
 
 graphics-canary:
 	./scripts/graphics-canary.sh
+
+# Check that every installed Wine engine gives 32- and 64-bit programs a Vulkan device, launched the
+# way Rum launches them, in throwaway bottles. Opens no windows. Needs Go. ENGINE=id checks one.
+VULKAN_CANARY := $(CURDIR)/$(DERIVED)/vulkan-canary
+vulkan-canary:
+	for arch in 386 amd64; do \
+		GOOS=windows GOARCH=$$arch go build -ldflags -H=windowsgui \
+			-o "$(VULKAN_CANARY)/vulkan-$$arch.exe" scripts/vulkan-device-canary.go || exit 1; \
+	done
+	RUM_CANARY_IDENTIFIER=com.lunguini.rum RUM_VULKAN_CANARY_DIR="$(VULKAN_CANARY)" $(if $(ENGINE),RUM_VULKAN_CANARY_ENGINE_ID="$(ENGINE)") \
+		swift test --package-path RumKit --filter testVulkanDeviceOnInstalledEngines
 
 # Pull new and changed strings from the code into the String Catalogs. The Xcode app does this when it
 # builds; xcodebuild doesn't. Run before `make translate`.

@@ -136,6 +136,10 @@ extension RumWineInstaller {
                 [frameworks.path],
                 to: result["DYLD_FALLBACK_LIBRARY_PATH"]
             )
+            result.merge(
+                sikarugirVulkanEnvironment(frameworks: frameworks, libraryFolder: libraryFolder),
+                uniquingKeysWith: { _, newValue in newValue }
+            )
         }
         result.merge(engineKindEnvironment(for: engine?.kind), uniquingKeysWith: { _, newValue in newValue })
 

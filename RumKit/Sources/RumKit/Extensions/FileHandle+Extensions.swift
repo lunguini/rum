@@ -98,6 +98,7 @@ extension FileHandle {
         header += "Architecture: \(bottle.settings.architecture.rawValue)\n"
         header += "Graphics Backend: \(graphicsBackend.rawValue)\n"
         header += openGLInfo(for: bottle)
+        header += vulkanInfo(for: bottle)
         header += "Enhanced Sync: \(bottle.settings.enhancedSync)\n\n"
 
         header += "Metal HUD: \(bottle.settings.metalHud)\n"
@@ -115,6 +116,17 @@ extension FileHandle {
 }
 
 extension FileHandle {
+    /// Says which Vulkan driver a Sikarugir engine gets; other engines bring their own.
+    func vulkanInfo(for bottle: Bottle) -> String {
+        guard let engine = try? RumWineInstaller.wineEngine(for: bottle.settings.wineEngineID),
+              engine.kind == .sikarugir,
+              let frameworks = RumWineInstaller.sikarugirTemplateFrameworksURL(
+                for: RumWineInstaller.libraryFolder
+              ) else { return "" }
+        let driver = RumWineInstaller.sikarugirVulkanDriverURL(inFrameworks: frameworks)
+        return "Vulkan Driver: \(driver?.path ?? "none found, Vulkan programs will fail")\n"
+    }
+
     /// Says which OpenGL a launch gets, and why when it isn't the one the bottle asks for.
     func openGLInfo(for bottle: Bottle) -> String {
         let requested = bottle.settings.openGLRenderer

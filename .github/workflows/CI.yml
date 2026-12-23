@@ -48,6 +48,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate graphics canary script
         run: bash -n scripts/graphics-canary.sh
+      - name: Build the Vulkan canary probes
+        run: |
+          for arch in 386 amd64; do
+            GOOS=windows GOARCH=$arch go build -o /dev/null scripts/vulkan-device-canary.go
+          done
       - name: Run graphics canary (skip without CrossOver)
         run: ./scripts/graphics-canary.sh
 
