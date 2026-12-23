@@ -7,11 +7,10 @@ on:
 
 jobs:
   lint:
-    runs-on: macos-15
+    runs-on: ubuntu-latest
+    container: ghcr.io/realm/swiftlint:latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install SwiftLint
-        run: brew install swiftlint
       - name: Lint
         run: swiftlint --strict
 
