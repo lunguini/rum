@@ -73,6 +73,8 @@ public struct ProgramSettings: Codable {
     /// Renderer for this program alone; `nil` uses the bottle's. Applied at launch, so it can be
     /// changed freely while the bottle is idle.
     public var graphicsBackend: GraphicsBackend?
+    /// Volume (0–1) of this program, on top of its bottle's, applied live. `nil` is full volume.
+    public var volume: Double?
 
     static func decode(from settingsURL: URL) throws -> ProgramSettings {
         guard FileManager.default.fileExists(atPath: settingsURL.path(percentEncoded: false)) else {

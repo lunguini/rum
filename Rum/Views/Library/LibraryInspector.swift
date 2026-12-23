@@ -169,6 +169,8 @@ struct LibraryInspector: View {
             }
             .padding(.vertical, 5)
             Divider()
+            volumeRow
+            Divider()
             row("macwindow", "Windows", "\(bottle.settings.windowsVersion.pretty()) · "
                 + bottle.settings.architecture.pretty())
             Divider()
@@ -191,6 +193,20 @@ struct LibraryInspector: View {
             .padding(.vertical, 8)
         }
         .font(.callout)
+    }
+
+    /// The mute button sits in the column of icons the other rows have.
+    private var volumeRow: some View {
+        HStack(spacing: 10) {
+            VolumeMuteButton(volume: $program.settings.volume)
+                .foregroundStyle(.secondary)
+            Text("Volume")
+            Spacer(minLength: 12)
+            VolumeControl(volume: $program.settings.volume, showsMuteButton: false)
+                .frame(maxWidth: 170)
+        }
+        .padding(.vertical, 5)
+        .help("This game's volume, on top of its bottle's. Changes it while it plays, too.")
     }
 
     private func row(_ icon: String, _ title: LocalizedStringKey, _ value: String) -> some View {

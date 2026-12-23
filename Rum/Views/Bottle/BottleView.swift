@@ -29,6 +29,7 @@ struct BottleView: View {
 
     @State private var sheet: BottleSheet?
     @State private var isStopping = false
+    @State private var showsVolume = false
 
     private enum BottleSheet: String, Identifiable {
         case winetricks, programs, processes
@@ -87,6 +88,22 @@ struct BottleView: View {
             Button("button.cDrive", systemImage: "internaldrive") { bottle.openCDrive() }
             Button("button.terminal", systemImage: "terminal") { bottle.openTerminal() }
             Button("button.winetricks", systemImage: "wrench.and.screwdriver") { sheet = .winetricks }
+            Button("Volume", systemImage: VolumeControl.symbol(for: bottle.settings.volume)) { showsVolume.toggle() }
+                .help("The volume of everything this bottle plays")
+                .popover(isPresented: $showsVolume, arrowEdge: .bottom) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Bottle Volume")
+                            .font(.headline)
+                        VolumeControl(volume: $bottle.settings.volume)
+                            .frame(width: 240)
+                        Text("Changes the sound of every program in this bottle, also while it plays.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding()
+                    .frame(width: 272)
+                }
             Button("Stop Bottle", systemImage: "xmark.octagon", role: .destructive, action: stopBottle)
                 .disabled(isStopping)
                 .help("Force stop everything running in this bottle, whichever Wine engine started it")
@@ -138,5 +155,88 @@ private struct BottleSheetContainer<Content: View>: View {
                 }
         }
         .frame(minWidth: 640, minHeight: 520)
+    }
+}
+
+/// A volume slider applied live: Rum plays a running program's sound at it. Full volume is stored
+/// as `nil`, which leaves the program's sound untouched.
+struct VolumeControl: View {
+    @Binding var volume: Double?
+    /// Off where the mute button sits in a column of icons of its own (the library's details).
+    var showsMuteButton = true
+    @ObservedObject private var mixer = AudioVolumeMixer.shared
+
+    static func symbol(for volume: Double?) -> String {
+        switch volume ?? 1 {
+        case 0: return "speaker.slash"
+        case ..<0.34: return "speaker.wave.1"
+        case ..<0.67: return "speaker.wave.2"
+        default: return "speaker.wave.3"
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if showsMuteButton {
+                VolumeMuteButton(volume: $volume)
+            }
+            Slider(value: level, in: 0...1)
+                .controlSize(.small)
+            Text("\(Int(((volume ?? 1) * 100).rounded()))%")
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .frame(width: 38, alignment: .trailing)
+            if mixer.permission == .denied, (volume ?? 1) < 1 {
+                Button {
+                    if let url = AudioCapturePermission.settingsURL { NSWorkspace.shared.open(url) }
+                } label: {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                }
+                .buttonStyle(.borderless)
+                .help("""
+                    Rum needs System Audio Recording to change the volume. Click to open Privacy & \
+                    Security, and turn Rum on under System Audio Recording Only.
+                    """)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            // Back from System Settings, perhaps with the permission given.
+            if mixer.permission == .denied { mixer.recheckPermission() }
+        }
+    }
+
+    private var level: Binding<Double> {
+        Binding {
+            volume ?? 1
+        } set: { newValue in
+            volume = newValue >= 0.995 ? nil : newValue
+            mixer.refresh()
+        }
+    }
+}
+
+/// Mutes, and brings back the volume from before.
+struct VolumeMuteButton: View {
+    @Binding var volume: Double?
+    @State private var volumeBeforeMute = 1.0
+
+    var body: some View {
+        Button(action: toggle) {
+            Image(systemName: VolumeControl.symbol(for: volume))
+                .frame(width: 18)
+        }
+        .buttonStyle(.borderless)
+        .help((volume ?? 1) == 0 ? "Unmute" : "Mute")
+    }
+
+    private func toggle() {
+        if (volume ?? 1) == 0 {
+            volume = volumeBeforeMute >= 0.995 ? nil : volumeBeforeMute
+        } else {
+            volumeBeforeMute = volume ?? 1
+            volume = 0
+        }
+        AudioVolumeMixer.shared.refresh()
     }
 }

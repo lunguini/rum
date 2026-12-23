@@ -234,6 +234,8 @@ public struct BottleSettings: Codable, Equatable {
     var selectedOpenGLRenderer: OpenGLRenderer?
     /// Optional engine pin. `nil` means the bottle follows Rum's global Wine default.
     public var wineEngineID: String?
+    /// Volume (0–1) of everything the bottle plays, applied live. `nil` is full volume.
+    public var volume: Double?
 
     public init() {
         self.info = BottleInfo()
@@ -243,6 +245,7 @@ public struct BottleSettings: Codable, Equatable {
         self.selectedGraphicsBackend = nil
         self.selectedOpenGLRenderer = nil
         self.wineEngineID = nil
+        self.volume = nil
     }
 
     // swiftlint:disable line_length
@@ -260,6 +263,7 @@ public struct BottleSettings: Codable, Equatable {
             OpenGLRenderer.self, forKey: .selectedOpenGLRenderer
         )
         self.wineEngineID = try container.decodeIfPresent(String.self, forKey: .wineEngineID)
+        self.volume = try container.decodeIfPresent(Double.self, forKey: .volume)
     }
     // swiftlint:enable line_length
 

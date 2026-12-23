@@ -16,12 +16,15 @@
 //  If not, see https://www.gnu.org/licenses/.
 //
 
+import Combine
 import Foundation
 import SwiftUI
 import RumKit
 
 class AppDelegate: NSObject, NSApplicationDelegate {
     @AppStorage("hasShownMoveToApplicationsAlert") private var hasShownMoveToApplicationsAlert = false
+    /// Applies saved volumes once bottles load, to programs that were already playing.
+    private var bottlesObserver: AnyCancellable?
 
     func application(_ application: NSApplication, open urls: [URL]) {
         // Test if automatic window tabbing is enabled
@@ -73,6 +76,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // template's DXMT too. Does nothing when there's no Sikarugir engine or it's current.
         Task.detached(priority: .background) {
             await RumWineInstaller.refreshSikarugirTemplateIfNeeded()
+        }
+        // Per-bottle and per-program volume, applied to running programs. Taps nothing while every
+        // volume is full, so macOS asks for the audio recording permission only once one isn't.
+        MainActor.assumeIsolated {
+            AudioVolumeMixer.shared.start { BottleVM.shared.bottles.volume(for: $0) }
+            bottlesObserver = BottleVM.shared.$bottles
+                .receive(on: DispatchQueue.main)
+                .sink { _ in MainActor.assumeIsolated { AudioVolumeMixer.shared.refresh() } }
         }
         if !hasShownMoveToApplicationsAlert && !AppDelegate.insideAppsFolder {
             DispatchQueue.main.asyncAfter(deadline: .now()) {

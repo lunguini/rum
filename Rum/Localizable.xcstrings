@@ -72,6 +72,9 @@
     "%lld open" : {
       "comment" : "Running copies"
     },
+    "%lld%%" : {
+
+    },
     "A Default bottle, ready for your games" : {
 
     },
@@ -117,6 +120,9 @@
     "Bottle Default (%@)" : {
 
     },
+    "Bottle Volume" : {
+
+    },
     "Bottles" : {
 
     },
@@ -130,6 +136,9 @@
 
     },
     "Change Wine engine?" : {
+
+    },
+    "Changes the sound of every program in this bottle, also while it plays." : {
 
     },
     "Checking for the latest DXMT runtime…" : {
@@ -414,6 +423,9 @@
     "Most Played" : {
 
     },
+    "Mute" : {
+
+    },
     "Name" : {
 
     },
@@ -553,6 +565,9 @@
     "Rum" : {
 
     },
+    "Rum needs System Audio Recording to change the volume. Click to open Privacy & Security, and turn Rum on under System Audio Recording Only." : {
+
+    },
     "Rum needs a bottle (a small Windows environment) to run games and apps in. One is enough for most things." : {
 
     },
@@ -685,11 +700,20 @@
     "The selected engine is incompatible with the previous renderer." : {
       "comment" : "Why the renderer was switched to WineD3D"
     },
+    "The volume of everything this bottle plays" : {
+
+    },
     "This bottle's selected engine is unavailable. Choose another engine or follow the global default." : {
+
+    },
+    "This game's volume, on top of its bottle's. Changes it while it plays, too." : {
 
     },
     "Unavailable" : {
       "comment" : "A missing bottle"
+    },
+    "Unmute" : {
+
     },
     "Update" : {
 
@@ -707,6 +731,9 @@
 
     },
     "Using Apple OpenGL: %@" : {
+
+    },
+    "Volume" : {
 
     },
     "Ways to support Rum and the Wine builds it uses" : {

@@ -127,5 +127,7 @@
 			</dict>
 		</dict>
 	</array>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>Rum sets the volume of a bottle or game by playing its sound itself, at the volume you choose.</string>
 </dict>
 </plist>

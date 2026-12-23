@@ -32,7 +32,10 @@ public final class Program: ObservableObject, Equatable, Hashable, Identifiable,
     }
 
     @Published public var settings: ProgramSettings {
-        didSet { saveSettings() }
+        didSet {
+            saveSettings()
+            if settings.volume != oldValue.volume { shareVolume() }
+        }
     }
 
     @Published public var pinned: Bool {
@@ -91,6 +94,14 @@ public final class Program: ObservableObject, Equatable, Hashable, Identifiable,
             environment["LC_ALL"] = settings.locale.rawValue
         }
         return environment
+    }
+
+    /// The bottle's own object for this file takes the volume too (the library's details panel
+    /// makes another), so the change reaches the running program at once.
+    private func shareVolume() {
+        for other in bottle.programs where other !== self && other.url == url {
+            if other.settings.volume != settings.volume { other.settings.volume = settings.volume }
+        }
     }
 
     /// Save the settings to file
