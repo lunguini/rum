@@ -43,7 +43,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO
 
   canary-harness:
-    runs-on: macos-15
+    # Nothing here needs macOS, and Linux runners don't queue for capacity as macOS ones do.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Validate graphics canary script
