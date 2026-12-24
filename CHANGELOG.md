@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Changes
+
+- Winetricks says in Terminal whether it installed the component
+- Game logs name the DirectPlay in use, and Rum says so when Microsoft's could not be downloaded, instead of only starting without it
+
+### Bug Fixes
+
+- Winetricks works on Macs without Apple's developer tools. It needed one of them to find Wine, so it failed on current Gcenx and Sikarugir engines
+- Winetricks works on Sikarugir 11, whose Wine could not find its libraries there
+- DirectPlay's helper stops when the last program in the bottle closes. It kept its network port, so a game in another bottle could not host
+- Running Processes lists programs again on Wine 11 engines, which print the list in another format
+
 ## 2.0.0-beta.4
 
 ### New Features
