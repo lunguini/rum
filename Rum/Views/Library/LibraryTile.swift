@@ -44,7 +44,7 @@ struct LibraryItemActions {
 enum LibraryItemStatus: Equatable {
     case missing
     /// Rum is preparing the bottle; Wine hasn't launched the program yet.
-    case starting
+    case starting(downloaded: Int?)
     case running(instances: Int, since: Date?)
     case played(Date)
     case notPlayed
@@ -54,7 +54,7 @@ enum LibraryItemStatus: Equatable {
         if !FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) {
             self = .missing
         } else if bottle.isLaunching(url) {
-            self = .starting
+            self = .starting(downloaded: bottle.launchDownloads[url])
         } else if instances > 0 {
             self = .running(instances: instances, since: bottle.runningSince(url))
         } else if let entry = bottle.settings.runHistory.first(where: { $0.url == url }) {
@@ -82,8 +82,8 @@ enum LibraryItemStatus: Equatable {
         switch self {
         case .missing:
             return String(localized: "File not found", comment: "Library status of a program whose file is gone")
-        case .starting:
-            return String(localized: "Starting…", comment: "Library status of a program that is launching")
+        case .starting(let downloaded):
+            return Self.startingText(downloaded: downloaded)
         case .running(let instances, let since):
             var parts = [String(localized: "Running", comment: "Library status of a running program")]
             if instances > 1 { parts.append(String(localized: "\(instances) open", comment: "Running copies")) }
@@ -305,7 +305,7 @@ struct LibraryStatusLabel: View {
         // Refreshes running times; other states don't change on their own.
         TimelineView(.periodic(from: .now, by: status.isRunning ? 30 : 3600)) { context in
             HStack(spacing: 4) {
-                if status == .starting {
+                if case .starting = status {
                     ProgressView()
                         .controlSize(.mini)
                 } else if let color = status.dotColor {

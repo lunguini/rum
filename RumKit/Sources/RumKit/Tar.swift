@@ -63,6 +63,20 @@ public class Tar {
         }
     }
 
+    /// Extract only `members`. The format is detected, so this also reads cabinet files.
+    static func extract(_ members: [String], from archive: URL, to folder: URL) throws {
+        let process = Process()
+        let pipe = Pipe()
+        process.executableURL = tarBinary
+        process.arguments = ["-xf", archive.path, "-C", folder.path] + members
+        process.standardOutput = pipe
+        process.standardError = pipe
+        try process.run()
+        let output = try pipe.fileHandleForReading.readToEnd() ?? Data()
+        process.waitUntilExit()
+        guard process.terminationStatus == 0 else { throw String(bytes: output, encoding: .utf8) ?? "" }
+    }
+
     public static func untarXZ(tarBall: URL, toURL: URL) throws {
         let process = Process()
         let pipe = Pipe()

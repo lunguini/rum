@@ -17,6 +17,7 @@
 //
 
 import Foundation
+import os.log
 
 /// Two programs launched together in one bottle must not copy the same DLLs at once.
 private let openGLSyncLock = NSLock()
@@ -94,11 +95,19 @@ extension Wine {
         return fitted
     }
 
-    /// `prepareOpenGLRenderer` for a launch holding the bottle's renderer lock, which it gives back
-    /// when the DLLs can't be put in place.
-    static func prepareOpenGLRendererForLaunch(
-        bottle: Bottle, engine: WineEngine, bottleBackend: GraphicsBackend
+    /// `prepareOpenGLRenderer`, and DirectPlay's files if the program needs them, for a launch
+    /// holding the bottle's renderer lock. Gives the lock back when OpenGL's DLLs can't be put in
+    /// place; without DirectPlay the program still starts.
+    static func prepareRuntimes(
+        for bottle: Bottle, engine: WineEngine, bottleBackend: GraphicsBackend, directPlay: URL?
     ) async throws {
+        if let directPlay {
+            do {
+                try installDirectPlay(from: directPlay, into: bottle)
+            } catch {
+                Logger.wineKit.error("Couldn't add DirectPlay to the bottle: \(error.localizedDescription)")
+            }
+        }
         do {
             try prepareOpenGLRenderer(for: bottle, engine: engine)
         } catch {

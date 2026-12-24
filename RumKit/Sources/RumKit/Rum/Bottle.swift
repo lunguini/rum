@@ -35,6 +35,8 @@ public final class Bottle: ObservableObject, Equatable, Hashable, Identifiable, 
     /// Programs started from Rum that Wine hasn't launched yet: the bottle and graphics are being
     /// prepared. See `programDidLaunch`.
     @Published public private(set) var launchingPrograms: Set<URL> = []
+    /// Percent downloaded of something a starting program needs, such as DirectPlay.
+    @Published public private(set) var launchDownloads: [URL: Int] = [:]
     private var runningInstanceCounts: [URL: Int] = [:]
     private var launchingInstanceCounts: [URL: Int] = [:]
     /// When the first of a program's running instances started.
@@ -132,6 +134,13 @@ public final class Bottle: ObservableObject, Equatable, Hashable, Identifiable, 
         launchingPrograms.insert(url)
     }
 
+    /// Call on the main thread while something a starting program needs downloads.
+    public func programDownloadDidProgress(_ url: URL, received: Int64, expected: Int64) {
+        guard launchingPrograms.contains(url), expected > 0 else { return }
+        let percent = Int(received * 100 / expected)
+        if launchDownloads[url] != percent { launchDownloads[url] = percent }
+    }
+
     /// Call on the main thread once Wine has launched an instance of the program.
     public func programDidLaunch(_ url: URL) {
         finishLaunching(url)
@@ -161,6 +170,7 @@ public final class Bottle: ObservableObject, Equatable, Hashable, Identifiable, 
             objectWillChange.send()
         } else {
             launchingInstanceCounts[url] = nil
+            launchDownloads[url] = nil
             launchingPrograms.remove(url)
         }
     }

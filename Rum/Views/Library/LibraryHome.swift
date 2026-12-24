@@ -193,3 +193,14 @@ struct LibraryLaunchToast: View {
         }
     }
 }
+
+extension LibraryItemStatus {
+    /// `downloaded` is the percentage of DirectPlay, which older games need for multiplayer.
+    static func startingText(downloaded: Int?) -> String {
+        guard let downloaded, downloaded < 100 else {
+            return String(localized: "Starting…", comment: "Library status of a program that is launching")
+        }
+        return String(localized: "Downloading DirectPlay… \(downloaded)%",
+            comment: "Library status of a program that is launching; DirectPlay is a Microsoft component")
+    }
+}

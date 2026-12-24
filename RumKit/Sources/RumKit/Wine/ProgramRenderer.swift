@@ -173,6 +173,7 @@ extension Wine {
         engine: WineEngine,
         backend: GraphicsBackend,
         placement: ProgramRendererPlacement,
+        usesDirectPlay: Bool = false,
         environment: [String: String]
     ) -> [String: String] {
         var result = constructWineEnvironment(for: bottle, engine: engine, graphicsBackend: backend)
@@ -183,6 +184,7 @@ extension Wine {
         result.merge(environment, uniquingKeysWith: { $1 })
         // The Direct3D overrides above replace the variable, so OpenGL's goes back on last.
         applyOpenGLEnvironment(to: &result, settings: bottle.settings, engine: engine)
+        if usesDirectPlay { applyDirectPlayEnvironment(to: &result) }
         return result
     }
 

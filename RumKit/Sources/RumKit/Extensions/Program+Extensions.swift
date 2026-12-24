@@ -52,6 +52,11 @@ extension Program {
                 try await Wine.runProgram(
                     at: self.url, args: arguments, bottle: bottle, environment: environment,
                     graphicsBackend: graphicsBackend,
+                    onDownload: { received, expected in
+                        DispatchQueue.main.async {
+                            bottle.programDownloadDidProgress(programURL, received: received, expected: expected)
+                        }
+                    },
                     onStarted: {
                         DispatchQueue.main.async { bottle.programDidLaunch(programURL) }
                         onStarted?()

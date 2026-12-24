@@ -118,6 +118,7 @@ public class Wine {
     public static func runProgram(
         at url: URL, args: [String] = [], bottle: Bottle, environment: [String: String] = [:],
         graphicsBackend: GraphicsBackend? = nil,
+        onDownload: (@Sendable (_ received: Int64, _ expected: Int64) -> Void)? = nil,
         onStarted: (@Sendable () -> Void)? = nil
     ) async throws {
         let engine = try RumWineInstaller.wineEngine(for: bottle.settings.wineEngineID)
@@ -127,8 +128,10 @@ public class Wine {
         let backend = graphicsBackend ?? bottleBackend
         try validateGraphicsBackend(backend, for: bottle, engine: engine)
         let placement = try programRendererPlacement(for: backend, bottle: bottle, programURL: url, engine: engine)
+        // Before the bottle is locked, as the first game that needs it waits for a download.
+        let directPlay = await directPlayFiles(forProgramAt: url, onProgress: onDownload)
         let launchEnvironment = programLaunchEnvironment(
-            for: bottle, engine: engine, backend: backend, placement: placement,
+            for: bottle, engine: engine, backend: backend, placement: placement, usesDirectPlay: directPlay != nil,
             environment: RumWineInstaller.vulkanEnvironment(forProgramAt: url, engine: engine)
                 .merging(environment) { $1 }
         )
@@ -152,7 +155,7 @@ public class Wine {
         )
         // Outside `prepare`, which only runs for the first program in a bottle: the OpenGL choice
         // can change while something else (a launcher, say) keeps the bottle running.
-        try await prepareOpenGLRendererForLaunch(bottle: bottle, engine: engine, bottleBackend: bottleBackend)
+        try await prepareRuntimes(for: bottle, engine: engine, bottleBackend: bottleBackend, directPlay: directPlay)
         let folder = url.deletingLastPathComponent()
         try await acquireProgramFolder(folder, placement: placement, backend: backend,
                                        bottle: bottle, bottleBackend: bottleBackend)
