@@ -147,16 +147,8 @@ class Winetricks {
     static func runCommand(command: String, bottle: Bottle) async {
         guard let resourcesURL = Bundle.main.url(forResource: "cabextract", withExtension: nil)?
             .deletingLastPathComponent() else { return }
-        // Winetricks runs under /bin/sh, which SIP strips DYLD_* from, so the engine has to be able
-        // to find its @rpath libraries on its own. Cheap and idempotent; also repairs engines that
-        // were installed before this linking existed.
         RumWineInstaller.linkSikarugirSupportLibraries()
 
-        let wineBinary = Wine.wineBinary(for: bottle)
-        let binPath = wineBinary.deletingLastPathComponent().path
-        let resPath = resourcesURL.path(percentEncoded: false)
-        let prefix = bottle.url.path
-        let tricks = winetricksURL.path(percentEncoded: false)
         var wineEnvironment: [String: String] = [:]
         bottle.settings.environmentVariables(wineEnv: &wineEnvironment)
         wineEnvironment.merge(
@@ -166,15 +158,10 @@ class Winetricks {
             ),
             uniquingKeysWith: { _, newValue in newValue }
         )
-        // $PATH must stay outside the quotes so the shell expands it; otherwise winetricks
-        // loses /usr/bin and /bin and every helper it shells out to is "command not found".
-        var winetricksCmd = "PATH=\("\(binPath):\(resPath)".shellQuoted):$PATH"
-            + " WINE=\(wineBinary.path.shellQuoted)"
-            + " WINEPREFIX=\(prefix.shellQuoted)"
-        for (key, value) in wineEnvironment where key != "PATH" {
-            winetricksCmd += " \(key)=\(value.shellQuoted)"
-        }
-        winetricksCmd += " \(tricks.shellQuoted) \(command.shellQuoted)"
+        let winetricksCmd = Wine.winetricksCommand(
+            verb: command, script: winetricksURL, toolsFolder: resourcesURL, prefix: bottle.url,
+            engine: Wine.WinetricksEngine(wine: Wine.wineBinary(for: bottle), environment: wineEnvironment)
+        )
 
         let script = AppleScript.terminalScript(running: winetricksCmd)
         await MainActor.run {
