@@ -119,6 +119,7 @@ public class Wine {
         at url: URL, args: [String] = [], bottle: Bottle, environment: [String: String] = [:],
         graphicsBackend: GraphicsBackend? = nil,
         onDownload: (@Sendable (_ received: Int64, _ expected: Int64) -> Void)? = nil,
+        onDirectPlayMissing: (@Sendable (_ reason: String) -> Void)? = nil,
         onStarted: (@Sendable () -> Void)? = nil
     ) async throws {
         let engine = try RumWineInstaller.wineEngine(for: bottle.settings.wineEngineID)
@@ -129,9 +130,10 @@ public class Wine {
         try validateGraphicsBackend(backend, for: bottle, engine: engine)
         let placement = try programRendererPlacement(for: backend, bottle: bottle, programURL: url, engine: engine)
         // Before the bottle is locked, as the first game that needs it waits for a download.
-        let directPlay = await directPlayFiles(forProgramAt: url, onProgress: onDownload)
+        let directPlay = await directPlaySupport(forProgramAt: url, bottle: bottle, onProgress: onDownload)
+        if let problem = directPlay.problem { onDirectPlayMissing?(problem) }
         let launchEnvironment = programLaunchEnvironment(
-            for: bottle, engine: engine, backend: backend, placement: placement, usesDirectPlay: directPlay != nil,
+            for: bottle, engine: engine, backend: backend, placement: placement, directPlay: directPlay,
             environment: RumWineInstaller.vulkanEnvironment(forProgramAt: url, engine: engine)
                 .merging(environment) { $1 }
         )
@@ -155,15 +157,14 @@ public class Wine {
         )
         // Outside `prepare`, which only runs for the first program in a bottle: the OpenGL choice
         // can change while something else (a launcher, say) keeps the bottle running.
-        try await prepareRuntimes(for: bottle, engine: engine, bottleBackend: bottleBackend, directPlay: directPlay)
+        try await prepareRuntimes(for: bottle, engine: engine, bottleBackend: bottleBackend,
+                                  directPlay: directPlay.files)
         let folder = url.deletingLastPathComponent()
         try await acquireProgramFolder(folder, placement: placement, backend: backend,
                                        bottle: bottle, bottleBackend: bottleBackend)
 
         do {
-            let logFile = try makeLogFile()
-            logFile.fileHandle.writeApplicaitonInfo()
-            logFile.fileHandle.writeInfo(for: bottle, graphicsBackend: backend)
+            let logFile = try makeProgramLog(for: bottle, backend: backend, directPlay: directPlay)
             let result = try await collectProgramOutput(context: ProgramOutputContext(
                 url: url, args: args, bottle: bottle, environment: launchEnvironment,
                 engine: engine, logFile: logFile, onStarted: onStarted
@@ -178,10 +179,10 @@ public class Wine {
                 throw failure
             }
         } catch {
-            await releaseLaunch(folder: folder, bottle: bottle, backend: bottleBackend)
+            await releaseLaunch(folder: folder, bottle: bottle, backend: bottleBackend, directPlay: directPlay)
             throw error
         }
-        await releaseLaunch(folder: folder, bottle: bottle, backend: bottleBackend)
+        await releaseLaunch(folder: folder, bottle: bottle, backend: bottleBackend, directPlay: directPlay)
     }
 
     /// Acquire the bottle renderer lock while Wine refreshes the prefix and renderer files are

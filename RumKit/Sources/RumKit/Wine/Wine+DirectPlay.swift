@@ -75,29 +75,78 @@ enum DirectPlayDetector {
     }
 }
 
+/// What a launch gets of Microsoft's DirectPlay.
+struct DirectPlaySupport: Equatable, Sendable {
+    static let notNeeded = DirectPlaySupport(isNeeded: false)
+
+    var isNeeded: Bool
+    /// The files to put in the bottle.
+    var files: URL?
+    /// Why there are none although the program needs them.
+    var problem: String?
+}
+
 extension Wine {
-    /// Microsoft's DirectPlay for a program that needs it, downloading it the first time. Nil when
-    /// the program doesn't use DirectPlay, or the download failed: single player still works
-    /// without it, so the program starts anyway and the next launch tries again.
-    static func directPlayFiles(
-        forProgramAt url: URL,
+    /// Microsoft's DirectPlay for a program that needs it, downloading it the first time. When that
+    /// fails the program starts anyway, as single player works without it, and the next launch
+    /// tries again. It is no problem if the bottle already has the files.
+    static func directPlaySupport(
+        forProgramAt url: URL, bottle: Bottle,
         onProgress: (@Sendable (_ received: Int64, _ expected: Int64) -> Void)?
-    ) async -> URL? {
-        guard DirectPlayDetector.usesDirectPlay(programAt: url) else { return nil }
+    ) async -> DirectPlaySupport {
+        guard DirectPlayDetector.usesDirectPlay(programAt: url) else { return .notNeeded }
         do {
             try await DirectPlayDownloader.shared.install(progress: onProgress)
-            return RumWineInstaller.directPlayFolder()
+            return DirectPlaySupport(isNeeded: true, files: RumWineInstaller.directPlayFolder())
         } catch {
             Logger.wineKit.error("Starting without Microsoft's DirectPlay: \(error.localizedDescription)")
-            return nil
+            return DirectPlaySupport(
+                isNeeded: true, problem: hasMicrosoftDirectPlay(bottle) ? nil : error.localizedDescription
+            )
         }
+    }
+
+    /// The log line that says which DirectPlay a program found in its bottle.
+    static func directPlayInfo(_ support: DirectPlaySupport, bottle: Bottle) -> String {
+        guard support.isNeeded else { return "" }
+        guard !hasMicrosoftDirectPlay(bottle) else { return "DirectPlay: Microsoft\n\n" }
+        return "DirectPlay: Wine, which can't host games (\(support.problem ?? "Microsoft's was not added"))\n\n"
+    }
+
+    static func hasMicrosoftDirectPlay(_ bottle: Bottle) -> Bool {
+        let folder = directPlayDestination(in: bottle)
+        return ["dplayx.dll", "dpwsockx.dll"].allSatisfy {
+            let file = folder.appending(path: $0)
+            return FileManager.default.fileExists(atPath: file.path) && !isWineBuiltin(file)
+        }
+    }
+
+    /// The bottle's 32-bit system folder.
+    private static func directPlayDestination(in bottle: Bottle) -> URL {
+        bottle.url.appending(path: "drive_c/windows")
+            .appending(path: bottle.settings.architecture == .win32 ? "system32" : "syswow64")
+    }
+
+    /// DirectPlay's helper, `dplaysvr.exe`, outlives the game and keeps its network port, so a game
+    /// in another bottle can't host. Stop it once no other program runs in the bottle: a launcher
+    /// can be gone while the game it started still plays.
+    static func stopIdleDirectPlay(_ support: DirectPlaySupport, in bottle: Bottle) async {
+        // Listing processes would start a stopped bottle again.
+        guard support.isNeeded, hasWineserverSocket(forPrefix: bottle.url.path(percentEncoded: false)),
+              let processes = try? await processes(in: bottle), isDirectPlayIdle(processes) else { return }
+        _ = try? await runWine(["taskkill.exe", "/IM", "dplaysvr.exe", "/F"], bottle: bottle)
+    }
+
+    static func isDirectPlayIdle(_ processes: [WineProcess]) -> Bool {
+        let names = Set(processes.map { $0.name.lowercased() })
+        return names.contains("dplaysvr.exe")
+            && names.subtracting(WineProcess.systemNames).subtracting(["dplaysvr.exe"]).isEmpty
     }
 
     /// Put DirectPlay into the bottle's 32-bit system folder. Only Wine's own copies are replaced,
     /// so files installed with winetricks or by hand stay as they are.
     static func installDirectPlay(from source: URL, into bottle: Bottle) throws {
-        let folder = bottle.settings.architecture == .win32 ? "system32" : "syswow64"
-        let destinationFolder = bottle.url.appending(path: "drive_c/windows").appending(path: folder)
+        let destinationFolder = directPlayDestination(in: bottle)
         guard FileManager.default.fileExists(atPath: destinationFolder.path) else { return }
 
         directPlaySyncLock.lock()

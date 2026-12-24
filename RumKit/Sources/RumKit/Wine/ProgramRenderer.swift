@@ -173,7 +173,7 @@ extension Wine {
         engine: WineEngine,
         backend: GraphicsBackend,
         placement: ProgramRendererPlacement,
-        usesDirectPlay: Bool = false,
+        directPlay: DirectPlaySupport = .notNeeded,
         environment: [String: String]
     ) -> [String: String] {
         var result = constructWineEnvironment(for: bottle, engine: engine, graphicsBackend: backend)
@@ -184,7 +184,7 @@ extension Wine {
         result.merge(environment, uniquingKeysWith: { $1 })
         // The Direct3D overrides above replace the variable, so OpenGL's goes back on last.
         applyOpenGLEnvironment(to: &result, settings: bottle.settings, engine: engine)
-        if usesDirectPlay { applyDirectPlayEnvironment(to: &result) }
+        if directPlay.files != nil { applyDirectPlayEnvironment(to: &result) }
         return result
     }
 
@@ -205,7 +205,10 @@ extension Wine {
         }
     }
 
-    static func releaseLaunch(folder: URL, bottle: Bottle, backend: GraphicsBackend) async {
+    static func releaseLaunch(
+        folder: URL, bottle: Bottle, backend: GraphicsBackend, directPlay: DirectPlaySupport
+    ) async {
+        await stopIdleDirectPlay(directPlay, in: bottle)
         await ProgramRendererCoordinator.shared.release(folder: folder)
         await RendererExecutionCoordinator.shared.release(bottlePath: bottle.url.path, backend: backend)
     }

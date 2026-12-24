@@ -77,26 +77,12 @@ struct RunningProcessesView: View {
     }
 
     func fetchProcesses() async {
-        var newProcessList = [BottleProcess]()
-        let output: String?
-
         do {
-            output = try await Wine.runWine(["tasklist.exe"], bottle: bottle)
+            processes = try await Wine.processes(in: bottle).map { BottleProcess(pid: $0.pid, procName: $0.name) }
         } catch {
             print("Error running tasklist.exe: \(error)")
-            output = ""
+            processes = []
         }
-
-        let lines = output?.split(omittingEmptySubsequences: true, whereSeparator: \.isNewline)
-        for line in lines ?? [] {
-            let lineParts = line.split(separator: ",", omittingEmptySubsequences: true)
-            if lineParts.count > 1 {
-                let pid = String(lineParts[1])
-                let procName = String(lineParts[0])
-                newProcessList.append(BottleProcess(pid: pid, procName: procName))
-            }
-        }
-        processes = newProcessList
     }
 
     func killProcess() async {

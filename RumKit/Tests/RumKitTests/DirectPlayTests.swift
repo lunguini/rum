@@ -134,6 +134,29 @@ final class DirectPlayTests: XCTestCase {
         XCTAssertNil(bottle.launchDownloads[game])
     }
 
+    func testHelperIsStoppedOnlyWhenNothingElseRuns() {
+        func idle(_ names: String...) -> Bool {
+            Wine.isDirectPlayIdle(names.map { WineProcess(name: $0, pid: "1") })
+        }
+        XCTAssertTrue(idle("services.exe", "explorer.exe", "DPLAYSVR.EXE", "tasklist.exe"))
+        XCTAssertFalse(idle("services.exe", "dplaysvr.exe", "MFatigue.exe"), "its launcher may have closed")
+        XCTAssertFalse(idle("services.exe", "explorer.exe"), "nothing to stop")
+    }
+
+    func testLogSaysWhichDirectPlayTheBottleHas() throws {
+        let bottle = Bottle(bottleUrl: root.appending(path: "bottle"))
+        let syswow64 = bottle.url.appending(path: "drive_c/windows/syswow64")
+        try FileManager.default.createDirectory(at: syswow64, withIntermediateDirectories: true)
+        for name in ["dplayx.dll", "dpwsockx.dll"] { try wineBuiltin().write(to: syswow64.appending(path: name)) }
+
+        XCTAssertEqual(Wine.directPlayInfo(.notNeeded, bottle: bottle), "")
+        let offline = DirectPlaySupport(isNeeded: true, problem: "offline")
+        XCTAssertTrue(Wine.directPlayInfo(offline, bottle: bottle).hasPrefix("DirectPlay: Wine"))
+        XCTAssertTrue(Wine.directPlayInfo(offline, bottle: bottle).contains("offline"))
+        try Wine.installDirectPlay(from: try makeRuntime(), into: bottle)
+        XCTAssertEqual(Wine.directPlayInfo(offline, bottle: bottle), "DirectPlay: Microsoft\n\n")
+    }
+
     // MARK: - Fixtures
 
     /// The smallest file `PEFile` reads: a DOS header, the PE signature and an optional header's magic.

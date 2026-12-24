@@ -37,4 +37,15 @@ extension Wine {
         try "".write(to: fileURL, atomically: true, encoding: .utf8)
         return try (fileURL, FileHandle(forWritingTo: fileURL))
     }
+
+    /// A log for one launch, starting with how the bottle is set up.
+    static func makeProgramLog(
+        for bottle: Bottle, backend: GraphicsBackend, directPlay: DirectPlaySupport
+    ) throws -> (url: URL, fileHandle: FileHandle) {
+        let logFile = try makeLogFile()
+        logFile.fileHandle.writeApplicaitonInfo()
+        logFile.fileHandle.writeInfo(for: bottle, graphicsBackend: backend)
+        logFile.fileHandle.write(line: directPlayInfo(directPlay, bottle: bottle))
+        return logFile
+    }
 }

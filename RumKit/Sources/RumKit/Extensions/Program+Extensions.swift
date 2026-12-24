@@ -57,6 +57,9 @@ extension Program {
                             bottle.programDownloadDidProgress(programURL, received: received, expected: expected)
                         }
                     },
+                    onDirectPlayMissing: { reason in
+                        DispatchQueue.main.async { self.showDirectPlayNotice(reason: reason) }
+                    },
                     onStarted: {
                         DispatchQueue.main.async { bottle.programDidLaunch(programURL) }
                         onStarted?()
@@ -174,6 +177,28 @@ extension Program {
                 self.showRunError(message: String(localized: "WineMetalGL could not be installed: \(reason)",
                     bundle: .rumKit, comment: "Error; the value says why"))
             }
+        }
+    }
+}
+
+/// Programs whose missing DirectPlay was already reported since Rum started.
+@MainActor private var directPlayNoticesShown: Set<URL> = []
+
+extension Program {
+    /// Says that multiplayer won't work this time. The program is starting anyway, so once is enough.
+    @MainActor func showDirectPlayNotice(reason: String) {
+        guard directPlayNoticesShown.insert(url).inserted else { return }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Multiplayer may not work in \(name)", bundle: .rumKit,
+            comment: "Alert title; the value is a program")
+        alert.informativeText = String(localized: """
+            Microsoft's DirectPlay could not be downloaded: \(reason) Rum tries again the next time you start it.
+            """, bundle: .rumKit, comment: "The value is an error, as a full sentence")
+        alert.addButton(withTitle: String(localized: "button.ok", bundle: .rumKit))
+        if let window = NSApp.keyWindow {
+            alert.beginSheetModal(for: window)
+        } else {
+            alert.runModal()
         }
     }
 }
