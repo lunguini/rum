@@ -208,3 +208,27 @@ struct RuntimeSettingsView: View {
         rendererFallbackMessage = String(localized: "Renderer changed to WineD3D: \(reason)")
     }
 }
+
+/// A bottle's engine settings on their own, for changing the engine from one of its programs.
+struct BottleEngineSheet: View {
+    @ObservedObject var bottle: Bottle
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Form {
+                RuntimeSettingsView(bottle: bottle, isExpanded: .constant(true))
+                Text("Used by everything in the “\(bottle.settings.name)” bottle.")
+                    .foregroundStyle(.secondary)
+            }
+            .formStyle(.grouped)
+            HStack {
+                Spacer()
+                Button("Done") { dismiss() }
+                    .keyboardShortcut(.defaultAction)
+            }
+            .padding([.horizontal, .bottom], 20)
+        }
+        .frame(width: 480, height: 340)
+    }
+}

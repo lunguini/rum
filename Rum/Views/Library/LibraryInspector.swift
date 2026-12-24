@@ -40,6 +40,7 @@ struct LibraryInspector: View {
 
     /// The selected program's own settings. The panel is rebuilt for each selection.
     @StateObject private var program: Program
+    @State private var showsEngine = false
     @State private var engineName = String(localized: "Default",
                                                     comment: "The default bottle’s name, or the global Wine engine")
 
@@ -154,7 +155,7 @@ struct LibraryInspector: View {
         VStack(alignment: .leading, spacing: 0) {
             row("shippingbox", "Bottle", bottle.settings.name)
             Divider()
-            row("cpu", "Engine", engineName)
+            engineRow
             Divider()
             HStack(spacing: 10) {
                 Image(systemName: "display")
@@ -193,6 +194,18 @@ struct LibraryInspector: View {
             .padding(.vertical, 8)
         }
         .font(.callout)
+    }
+
+    /// The engine belongs to the bottle, so its button opens the bottle's own picker.
+    private var engineRow: some View {
+        HStack(spacing: 8) {
+            row("cpu", "Engine", engineName)
+            Button("Change Engine…", systemImage: "gearshape") { showsEngine = true }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+                .help("Change the engine for everything in the “\(bottle.settings.name)” bottle")
+        }
+        .sheet(isPresented: $showsEngine) { BottleEngineSheet(bottle: bottle) }
     }
 
     /// The mute button sits in the column of icons the other rows have.
