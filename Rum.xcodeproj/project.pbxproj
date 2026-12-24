@@ -75,7 +75,6 @@
 		8C2AEFC82AED79B700CB568F /* RumKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8C2AEFC72AED79B700CB568F /* RumKit */; };
 		8C2AEFCA2AED79CD00CB568F /* RumKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8C2AEFC92AED79CD00CB568F /* RumKit */; };
 		8C73E1342AF472FC00B6FB45 /* ProgramMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C73E1332AF472FC00B6FB45 /* ProgramMenuView.swift */; };
-		8CB681E52AED7C6F0018D319 /* RumKit in Resources */ = {isa = PBXBuildFile; fileRef = 8CB681E42AED7C6F0018D319 /* RumKit */; };
 		8CB681E72AED7CD00018D319 /* RumKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8CB681E62AED7CD00018D319 /* RumKit */; };
 		AA1000012D0E000100000001 /* DXVKDownloadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000012D0E000100000002 /* DXVKDownloadView.swift */; };
 		AA1000012D0E000100000003 /* DXVKInstallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000012D0E000100000004 /* DXVKInstallView.swift */; };
@@ -612,7 +611,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8CB681E52AED7C6F0018D319 /* RumKit in Resources */,
 				6E40495D29CCA19C006E3F1B /* Preview Assets.xcassets in Resources */,
 				6EB58AC92AEACE5E00B1ED3F /* Localizable.xcstrings in Resources */,
 				6E40495A29CCA19C006E3F1B /* Assets.xcassets in Resources */,
