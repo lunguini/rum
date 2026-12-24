@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.0-beta.4
+
+### New Features
+
+- Older games that use DirectPlay for multiplayer, such as Metal Fatigue and Heroes III, get Microsoft's DirectPlay automatically. Wine's own can't host games, so Rum recognises programs that need it, downloads it once (109 MB) and adds it to their bottle. DirectPlay already installed with Winetricks or by hand is left alone
+- Change a bottle's Wine engine from any of its games: the button next to Engine in the library's details panel
+
+### Bug Fixes
+
+- Rum's download is 6 MB instead of 117 MB: the app no longer carries a copy of RumKit's source folder and build files
+
 ## 2.0.0-beta.3
 
 ### New Features
