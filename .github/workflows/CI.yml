@@ -15,14 +15,14 @@ jobs:
         run: swiftlint --strict
 
   test:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - name: Run RumKit tests
         run: swift test --package-path RumKit
 
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - name: Set up Xcode
